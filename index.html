@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f7f5"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-title" content="EN Club">
+<title>BNI EN Club World</title>
+<link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="stylesheet" href="./css/styles.css"><link rel="stylesheet" href="./css/world.css"><link rel="stylesheet" href="./css/v4.css">
+<script type="module" src="./js/main.js"></script>
+</head><body>
+<div id="gate" class="gate"><p class="muted">여는 중…</p></div>
+<div id="shell" class="hidden">
+<header class="header"><div class="wrap topbar"><a class="brand" href="#home" aria-label="오늘 화면으로"><span class="mark">EN<span>↗</span></span><div>EN CLUB WORLD<small>Speak together, grow together.</small></div></a>
+<nav aria-label="주 메뉴"><a class="nav" href="#home">오늘</a><a class="nav" href="#world" data-server>클럽하우스</a><a class="nav" href="#talk">원투원<i class="badge pairN hidden"></i></a><a class="nav" href="#up">UP 챌린지</a><a class="nav" href="#records">성장</a></nav><a class="settings" href="#menu" aria-label="전체 메뉴">☰<i class="badge todoN hidden"></i></a></div></header>
+<main class="wrap" id="app" tabindex="-1">
+<section id="home" class="page">
+  <div class="homehead"><div><p id="hello"></p><p id="todayLabel" class="muted"></p></div><span id="streakText" class="streak"></span></div>
+  <p id="notice" class="note hidden"></p>
+  <article id="todayCard" class="todaycard"></article>
+  <article class="weekcard"><div class="weekline"><b id="weekText"></b><a href="#records">내 기록</a></div><div class="week-dots" id="weekDots"></div></article>
+  <a class="clubstrip" href="#world" data-server><span class="clubdot" aria-hidden="true"></span><span><b>클럽하우스</b><small id="onlineN">확인하는 중</small></span><em>들어가기</em></a>
+</section>
+<section id="learn" class="page hidden"><div class="page-heading"><h1>내 문장 쓰기</h1><p>오늘 실제로 할 말을 한 줄에 하나씩 적어요. 쓰는 동안 자동으로 저장돼요.</p></div><article class="panel" id="learnForm"></article></section>
+<section id="up" class="page hidden">
+  <div class="page-heading up-heading"><h1>UP 챌린지</h1><p>교재 한 장면을 듣고, 내 이야기로 바꿔 말해요. 15주 동안 매주 두 장면이에요.</p><div class="upprog"><b id="upCount"></b><div class="bar"><div id="upBar"></div></div></div><a href="https://www.gilbut.co.kr/book/view?bookcode=BN002247#bookData" target="_blank" rel="noopener noreferrer" class="primary linkbutton">길벗 공식 자료실 열기</a></div>
+  <article class="panel"><div class="section-head compact"><h2>이번 주 장면</h2><select id="upWeek" aria-label="UP 학습 주차"></select></div><div class="scene-grid" id="sceneGrid"></div><p class="muted small-text">장면 번호는 교재 기준이에요. 권장일은 화요일과 목요일이고, 이걸로 그날 영어를 대신해도 돼요.</p></article>
+  <article class="panel"><h2>10분 연습 순서</h2><ol class="upsteps"><li><b>2분 듣기</b><span>자막 없이 상황을 떠올려요.</span></li><li><b>2분 이해하기</b><span>모르는 표현은 세 개까지만 골라요.</span></li><li><b>3분 따라 말하기</b><span>한 문장씩 멈추고 세 번 말해요.</span></li><li><b>3분 내 이야기</b><span>내 일상에 맞게 바꿔 말해요.</span></li></ol></article>
+  <div class="cols"><article class="panel"><h2>응용 표현</h2><p class="muted">새로 지은 연습 문장이에요. 영화 대사가 아니에요.</p><div id="upLines"></div></article><div><article class="panel"><h2>어순 퀘스트</h2><div id="quest"></div></article><article class="panel"><h2>역할극</h2><div id="roleplay"></div></article></div></div>
+  <p class="muted small-text">영상과 음원은 정식 시청 경로와 출판사 자료실에서 이용해 주세요. 영화 파일, 대본, 교재 스캔본은 이곳에 올리지 않아요.</p>
+</section>
+<section id="talk" class="page hidden">
+  <div class="page-heading"><h1>영어 원투원</h1><p>일주일에 한 번, 20분이면 충분해요.</p></div>
+  <div class="cols"><div><article class="panel" data-server><h2>내 약속</h2><div id="pairList"></div></article><article class="panel" data-server><h2>나와 맞는 짝</h2><div id="matchList"></div></article><article class="panel" data-local><h2>카톡으로 짝 찾기</h2><div id="talkShare"></div></article></div>
+  <div><article class="panel"><h2>가능한 시간</h2><p class="muted" data-server>매주 되는 시간을 눌러 두면 겹치는 회원을 먼저 보여 드려요.</p><p class="muted" data-local>되는 시간을 누르면 카톡에 올릴 글에 들어가요.</p><div class="slotgrid" id="slotGrid"></div></article>
+  <article class="panel"><h2>오늘의 질문</h2><p id="talkPrompt" class="conversation-prompt" lang="en"></p><div class="actions"><button class="secondary" id="nextPrompt">다른 질문</button><button class="secondary" id="copyPrompt">복사</button><span id="zepBox"></span></div></article></div></div>
+</section>
+<section id="world" class="page hidden" data-server>
+  <div class="worldtop"><h1>클럽하우스</h1><p id="worldStatus" class="muted" role="status">들어가는 중…</p></div>
+  <div class="worldlayout"><div class="worldboard"><div class="floorplan" id="floor">
+    <button class="worldroom study-room" data-room="learn"><span class="room-art">Aa</span><strong>My Study</strong><small class="count"></small></button>
+    <button class="worldroom movie-room" data-room="up"><span class="room-art">▶</span><strong>UP Movie</strong><small class="count"></small></button>
+    <button class="worldroom lounge-room" data-room="talk"><span class="room-art">1:1</span><strong>Talk Lounge</strong><small class="count"></small></button>
+    <button class="hall" data-room="lobby" aria-label="로비"><span class="hall-sign">LOBBY</span><small class="count"></small></button>
+    <button class="worldroom growth-room" data-room="records"><span class="room-art">✦</span><strong>Growth Wall</strong><small class="count"></small></button>
+    <button class="worldroom sync-room" data-room="sync"><span class="room-art">💬</span><strong>Kakao Desk</strong><small class="count"></small></button>
+    <button class="worldroom give-room" data-room="rules"><span class="room-art">♡</span><strong>Giving Room</strong><small class="count"></small></button>
+  </div></div>
+  <aside class="roompanel"><div class="roomhead"><div><h2 id="roomName">로비</h2><p id="roomDesc" class="muted"></p></div><div id="roomGo"></div></div><div id="callBar" class="callbar hidden" role="status"></div><div id="roomPeople"></div>
+  <div id="chatLog" class="chatlog" role="log" aria-label="이 방의 대화"></div><div id="emotes" class="emotes"></div><form id="chatForm" class="chatform"><input id="chatInput" maxlength="200" placeholder="Say something in English" aria-label="대화 입력" autocomplete="off" enterkeyhint="send"><button class="primary">보내기</button></form><p class="muted small-text">이 방에 있는 회원에게만 보이고, 서버에 저장하지 않아요.</p></aside></div>
+  <audio id="callAudio" autoplay></audio>
+</section>
+<section id="sync" class="page hidden"><div class="page-heading"><h1>카톡 인증</h1><p>카톡에 쓴 글을 다시 입력하지 마세요. 붙여 넣으면 영어 문장만 골라 담아요.</p></div><article class="panel" id="syncSelf"></article></section>
+<section id="records" class="page hidden">
+  <div class="page-heading rowhead"><h1>나의 성장</h1><input type="month" id="recordMonth" aria-label="볼 달"></div>
+  <div class="cols"><div><article class="panel"><div id="report"></div><div class="actions"><button id="copySummary" class="primary">요약 공유</button><button id="exportRecords" class="secondary">CSV 저장</button></div></article></div>
+  <div><article class="panel"><h2>기록</h2><div id="recordsList"></div></article></div></div>
+  <article class="panel" data-server><h2>함께 만든 영어</h2><p id="teamText"></p><div class="bar"><div id="teamBar"></div></div><div id="wall"></div></article>
+  <article class="panel"><h2>성장 배지</h2><div class="badges" id="badges"></div><p class="muted small-text">회원끼리 순위를 매기지 않아요.</p></article>
+</section>
+<section id="rules" class="page hidden">
+  <div class="page-heading"><h1>나눔과 약속</h1><p>벌금은 없어요. 할 수 있는 만큼, 원하는 방법으로 나눠요.</p></div>
+  <div class="cols"><div><article class="panel" data-server><div class="rowhead"><h2>재능 나누기</h2><button class="secondary" id="addTalent">올리기</button></div><div id="talentList"></div></article><article class="panel" data-local><h2>재능 나누기</h2><div id="talentShare"></div></article><article class="panel"><div class="rowhead"><h2>나의 기여</h2><button class="secondary" id="addGive">기록하기</button></div><div id="myGive"></div></article></div>
+  <div><article class="panel" data-server><h2>모임 기여금</h2><div id="ledger"></div></article>
+  <article class="panel"><h2>함께 지키는 약속</h2><p class="muted">2027년 1월 시범 운영안이에요. 회원 합의 후 확정해요.</p><div class="ruleslist">
+    <details><summary>매일 영어</summary><p>월~금, 두 문장이나 네 문장을 쓰고 소리 내어 말해요. 주제는 자유예요.</p></details>
+    <details><summary>놓친 날 채우기</summary><p>그 주 일요일 밤 11시 59분까지 원래 날짜로 채울 수 있어요. 주말과 공휴일은 자율이에요.</p></details>
+    <details><summary>쉬어가기</summary><p>미리 또는 다음 날까지 알리면 바로 쉬는 날로 인정돼요. 더 늦으면 운영진이 확인해요.</p></details>
+    <details><summary>원투원과 응원</summary><p>일주일에 한 번 20분 대화하거나 카톡 음성을 주고받아요. 고쳐 주기는 상대가 원할 때 한 가지씩만 해요.</p></details>
+    <details><summary>기여금</summary><p>쉬어간 평일 하루에 2,000원, 한 달 10,000원까지를 참고로 제안해요. 0원도 괜찮고 청구, 연체료, 탈퇴비, 미납 공개는 없어요.</p></details>
+    <details><summary>역할 돌아가기</summary><p>매주 큐레이터 한 명, 월말 정모 진행 두 명이 돌아가며 맡아요.</p></details>
+  </div></article></div></div>
+</section>
+<section id="menu" class="page hidden"><div class="page-heading"><h1>전체 메뉴</h1></div><div class="menulist"><a href="#learn"><b>내 문장 쓰기</b><small>자유 주제, 지난 날짜 채우기</small></a><a href="#up"><b>UP 챌린지</b><small>장면, 어순 퀘스트, 역할극</small></a><a href="#sync"><b>카톡 인증</b><small>카톡 글 붙여넣기</small></a><a href="#rules"><b>나눔과 약속</b><small>재능기부, 자율 기여금</small></a><a href="#settings"><b>설정</b><small>알림, 내 데이터, 백업</small></a><a href="#admin" class="adminonly" data-server><b>운영실<i class="badge todoN hidden"></i></b><small>회원 초대, 카톡 일괄 반영</small></a></div></section>
+<section id="settings" class="page hidden"><div class="page-heading"><h1>설정</h1></div><div class="cols"><div><article class="panel" id="setMe"></article><article class="panel" id="setHabit"></article></div><div><article class="panel" id="setPrivacy"></article><article class="panel" id="setAccount"></article></div></div></section>
+<section id="admin" class="page hidden" data-server><div class="page-heading"><h1>운영실</h1></div><div class="kpis" id="kpi"></div><div class="tabs" id="adminTabs" role="group" aria-label="운영실 메뉴"></div><div id="adminBody"></div></section>
+</main>
+<nav class="bottomnav" aria-label="빠른 메뉴"><a href="#home"><span aria-hidden="true">✓</span>오늘</a><a href="#world" data-server><span aria-hidden="true">⌂</span>클럽</a><a href="#up" data-local><span aria-hidden="true">▶</span>UP</a><a href="#talk"><span aria-hidden="true">1:1</span>원투원<i class="badge pairN hidden"></i></a><a href="#records"><span aria-hidden="true">↗</span>성장</a><a href="#menu"><span aria-hidden="true">☰</span>전체<i class="badge todoN hidden"></i></a></nav>
+</div>
+<dialog id="sheet" class="sheet"></dialog><div id="toast" role="status" aria-live="polite"></div>
+<noscript>이 앱을 쓰려면 브라우저의 자바스크립트를 켜 주세요.</noscript>
+</body></html>
