@@ -2,6 +2,8 @@
 import { createStore } from './store.js';
 import { isDate } from '../shared/rules.js';
 export const LOCAL = true;
+// 굿모닝팝스 자료는 같은 깃허브 주소에 있어 바로 읽습니다. 내려받기만 하고 보내는 것은 없습니다.
+export const GMP = new URL('../GMP/', location.origin + location.pathname.replace(/[^/]*$/, '')).href;
 const store = createStore({ getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v), removeItem: (k) => localStorage.removeItem(k) });
 // 녹음은 크기가 커서 IndexedDB에 둡니다. 30일이 지나면 지웁니다.
 let dbp; const db = () => (dbp ||= new Promise((ok, no) => { const r = indexedDB.open('enclub4-voice', 1); r.onupgradeneeded = () => r.result.createObjectStore('v', { keyPath: 'date' }); r.onsuccess = () => ok(r.result); r.onerror = () => { dbp = null; no(r.error); }; }));

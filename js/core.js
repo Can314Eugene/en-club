@@ -1,6 +1,6 @@
 import { todayKST, formatDay, dow, isWeekend } from '../shared/rules.js';
-import { LOCAL, send, voiceUrl } from './transport.js';
-export { LOCAL, voiceUrl };
+import { LOCAL, GMP, send, voiceUrl } from './transport.js';
+export { LOCAL, GMP, voiceUrl };
 export const $ = (id) => document.getElementById(id);
 /** 글자는 언제나 textContent로만 넣습니다. */
 export function h(tag, attrs, ...kids) {
