@@ -77,9 +77,9 @@ export const BASIC = byHardness([
 
 /** 말하기 5단계 안내. 화면과 문서가 같은 내용을 씁니다. */
 export const GUIDE = [
-  { n: 1, name: '고르기', mode: 'starter', who: '영어가 아직 낯설어요', today: '빈칸 두 개를 고르고, 소리 내어 한 번 읽어요.', time: '1분', cert: '2문장', up: '10일 동안 했다면' },
-  { n: 2, name: '바꾸기', mode: 'starter', who: '읽는 건 괜찮아요', today: '빈칸에 보기 대신 내 단어를 넣고 말해요.', time: '3분', cert: '2문장', up: '보기 없이 10일 했다면' },
-  { n: 3, name: '쓰기', mode: 'builder', who: '짧은 문장은 만들 수 있어요', today: '오늘 있었던 일을 네 문장으로 써서 읽어요.', time: '5분', cert: '4문장', up: '네 문장을 10일 썼다면' },
-  { n: 4, name: '안 보고 말하기', mode: 'builder', who: '쓰면 되는데 말이 안 나와요', today: '쓴 문장을 덮고 30초 동안 말해요.', time: '10분', cert: '4문장 + 음성 30초', up: '멈춰도 끝까지 말할 수 있다면' },
-  { n: 5, name: '대화하기', mode: 'challenger', who: '대화를 이어 가고 싶어요', today: '질문을 하나 던지고, 1분 동안 이야기해요.', time: '15분', cert: '4문장 + 질문 1개 + 음성 1분', up: '새 회원의 짝이 되어 주세요' },
+  { n: 1, name: '고르기', mode: 'starter', who: '영어가 아직 낯설어요', today: '빈칸 두 개를 골라 읽고, 안 보고 한 번 더 말해요.', time: '1분', cert: '2문장', up: '10일 동안 했다면' },
+  { n: 2, name: '바꾸기', mode: 'starter', who: '읽는 건 괜찮아요', today: '내 일과 사업 이야기로 바꾸고, because로 이유를 붙여요.', time: '5분', cert: '2문장', up: '보기 없이 10일 했다면' },
+  { n: 3, name: '쓰기', mode: 'builder', who: '짧은 문장은 만들 수 있어요', today: '오늘 한 일이나 업무를 네 문장으로 쓰고, 덮고 말해요.', time: '10분', cert: '4문장', up: '네 문장을 10일 썼다면' },
+  { n: 4, name: '안 보고 말하기', mode: 'builder', who: '쓰면 되는데 말이 안 나와요', today: '사업 주제를 하나 골라, 안 보고 1분 동안 말해요.', time: '15분', cert: '4문장 + 음성 1분', up: '멈춰도 끝까지 말할 수 있다면' },
+  { n: 5, name: '대화하기', mode: 'challenger', who: '대화를 이어 가고 싶어요', today: '사업 질문에 2분 동안 답하고, 상대에게 되물어요.', time: '20분', cert: '4문장 + 질문 1개 + 음성 2분', up: '새 회원의 짝이 되어 주세요' },
 ];

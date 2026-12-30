@@ -10,7 +10,7 @@ const G = () => { const g = local.get('game') || {}; return { done: g.done || {}
 const put = (fn) => { const g = G(); fn(g); local.set('game', g); };
 export function restoreGame(g) {
   if (!g || typeof g !== 'object') return; const mine = (Array.isArray(g.mine) ? g.mine : []).slice(0, 200).filter((x) => typeof x?.en === 'string').map((x) => ({ en: x.en.slice(0, 160), ko: String(x.ko || '').slice(0, 120) }));
-  put((n) => { if (!n.mine.length) n.mine = mine; for (const [d, v] of Object.entries(g.done || {})) { if (!/^[\w:-]{1,120}$/.test(d) || !v || typeof v !== 'object') continue; n.done[d] ||= {}; for (const [k, s] of Object.entries(v)) if (/^\d{1,2}-[1-5]$/.test(k)) n.done[d][k] = Math.max(n.done[d][k] || 0, Math.min(3, Math.max(1, Math.floor(+s) || 1))); } });
+  put((n) => { if (!n.mine.length) n.mine = mine; if (!n.level && GUIDE.some((x) => x.n === g.level)) n.level = g.level; for (const [d, v] of Object.entries(g.done || {})) { if (!/^[\w:-]{1,120}$/.test(d) || !v || typeof v !== 'object') continue; n.done[d] ||= {}; for (const [k, s] of Object.entries(v)) if (/^\d{1,2}-[1-5]$/.test(k)) n.done[d][k] = Math.max(n.done[d][k] || 0, Math.min(3, Math.max(1, Math.floor(+s) || 1))); } });
 }
 const written = () => uniq(Object.values(S.logs).filter((l) => l.status === 'done').sort((a, b) => a.date.localeCompare(b.date)).flatMap((l) => lines(l.sentences)).filter((s) => { const n = s.split(/\s+/).length; return /[A-Za-z]{2}/.test(s) && n >= 3 && n <= 16; }).map((en) => ({ en, ko: '' })));
 function decks() {
@@ -113,8 +113,10 @@ function finish() {
 }
 
 /* 5단계 안내 */
+export const myLevel = () => G().level || { starter: 1, builder: 3, challenger: 5 }[S.me.mode] || 1;
+export async function setLevel(n) { const g = GUIDE[n - 1], r = await api('PUT', '/me', { mode: g.mode }); S.me = { ...S.me, ...r.me }; put((x) => { x.level = n; }); }
 export function renderGuide(nav) {
-  const mine = G().level || { starter: 1, builder: 3, challenger: 5 }[S.me.mode] || 1;
-  fillEl($('guideBody'), h('ol', { class: 'guide' }, GUIDE.map((g) => h('li', { class: g.n === mine ? 'me' : '' }, h('div', { class: 'gnum', 'aria-hidden': 'true' }, g.n), h('div', {}, h('h2', {}, `${g.n}단계 ${g.name}`, g.n === mine && h('span', { class: 'pill' }, '내 단계')), h('p', { class: 'muted' }, g.who), h('p', { class: 'gtoday' }, g.today), h('p', { class: 'small-text' }, `하루 ${g.time} · 인증 ${g.cert}`), h('p', { class: 'small-text muted' }, g.n < 5 ? `${g.up} 다음 단계로` : g.up), g.n !== mine && btn('이 단계로 하기', async () => { const r = await api('PUT', '/me', { mode: g.mode }); S.me = { ...S.me, ...r.me }; put((x) => { x.level = g.n; }); renderGuide(nav); toast(`${g.n}단계로 바꿨어요. 오늘 화면의 문장 수도 맞췄어요.`); }))))),
+  const mine = myLevel();
+  fillEl($('guideBody'), h('article', { class: 'panel levelcall' }, h('p', {}, h('b', {}, '어느 단계인지 모르겠다면'), h('small', {}, '생활 영어와 사업 영어로 알아봐요.')), btn('레벨 테스트', () => nav('level'), 'primary')), h('ol', { class: 'guide' }, GUIDE.map((g) => h('li', { class: g.n === mine ? 'me' : '' }, h('div', { class: 'gnum', 'aria-hidden': 'true' }, g.n), h('div', {}, h('h2', {}, `${g.n}단계 ${g.name}`, g.n === mine && h('span', { class: 'pill' }, '내 단계')), h('p', { class: 'muted' }, g.who), h('p', { class: 'gtoday' }, g.today), h('p', { class: 'small-text' }, `하루 ${g.time} · 인증 ${g.cert}`), h('p', { class: 'small-text muted' }, g.n < 5 ? `${g.up} 다음 단계로` : g.up), g.n !== mine && btn('이 단계로 하기', async () => { await setLevel(g.n); renderGuide(nav); toast(`${g.n}단계로 바꿨어요. 오늘 화면의 문장 수도 맞췄어요.`); }))))),
     h('article', { class: 'panel' }, h('h2', {}, '모두에게 같은 약속'), h('ul', { class: 'simple' }, ['월요일부터 금요일까지, 하루 한 번 올려요. 주말과 공휴일은 자율이에요.', '맨 위에 날짜와 영어 이름을 적어요.', '기준은 네 문장이에요. 1·2단계는 두 문장도 인정해요.', '못 한 날은 그 주 일요일 밤까지 채울 수 있어요.', '끝내 못 한 평일은 하루 2,000원을 기여금으로 내요. 쉰다고 알린 날은 빼요.', '월회비는 2027년 1월부터 한 달 10,000원이에요.', '틀려도 괜찮아요. 고쳐 주기는 상대가 원할 때 한 가지씩만 해요.'].map((x) => h('li', {}, x))), h('div', { class: 'actions' }, btn('오늘 영어 하러 가기', () => nav('home'), 'primary'), btn('게임으로 연습하기', () => nav('game')))));
 }
