@@ -103,7 +103,8 @@ export function csvField(x) {
 }
 export const toCSV = (rows) => '\uFEFF' + rows.map((r) => r.map(csvField).join(',')).join('\r\n');
 export const won = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
-export const suggestedAmount = (days) => Math.min(10000, Math.max(0, Math.floor(Number(days) || 0)) * 2000);
+export const MISS_FEE = 2000, MONTH_FEE = 10000, MONEY_KINDS = ['미수행 기여금', '자율 금전 기여'], MONEY_MAX = 100000; // 뒤쪽 이름은 예전 기록용
+export const missAmount = (days) => Math.min(31, Math.max(0, Math.floor(Number(days) || 0))) * MISS_FEE;
 
 // 원투원 가능 시간: 요일(1=월 … 6=토, 0=일) + 시간대
 export const SLOT_TIMES = [['07', '아침 7시'], ['12', '점심 12시'], ['20', '저녁 8시'], ['21', '밤 9시']];

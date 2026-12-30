@@ -2,7 +2,7 @@
 import * as R from '../shared/rules.js';
 import { buildReport } from '../shared/report.js';
 import { canQuiz } from '../shared/coach.js';
-const KEY = 'enclub4:db', KINDS = ['학습 자료 또는 표현 공유', '짝의 말하기 돕기', '신입 회원 돕기', '정모 진행 돕기', '재능기부', '자율 금전 기여', '이번엔 쉬어가기'];
+const KEY = 'enclub4:db', KINDS = ['학습 자료 또는 표현 공유', '짝의 말하기 돕기', '신입 회원 돕기', '정모 진행 돕기', '재능기부', '미수행 기여금', '이번엔 쉬어가기'];
 const bad = (m, status = 400, code = '') => Object.assign(new Error(m), { status, code });
 const str = (v, max, label) => { const s = v == null ? '' : String(v).trim(); if (s.length > max) throw bad(`${label}은 ${max}자까지 쓸 수 있어요.`); return s; };
 const need = (v, max, label) => { const s = str(v, max, label); if (!s) throw bad(`${label}을(를) 입력해 주세요.`); return s; };
@@ -48,7 +48,7 @@ export function createStore(storage, { now = () => new Date(), notice = () => ''
     'POST /reviews/:': (b, id) => edit((d) => { const r = d.reviews.find((x) => x.id === Number(id)); if (!r) throw bad('복습 문장을 찾지 못했어요.', 404); r.box = b.correct ? Math.min(4, r.box + 1) : 0; r.due = R.addDays(today(), [1, 3, 7, 14, 30][r.box]); r.tries++; if (b.correct) r.correct++; return { ok: true }; }),
     'GET /report': (_, __, q) => { const d = read(), m = q.get('month') || today().slice(0, 7); if (!R.isMonth(m)) throw bad('달을 다시 골라 주세요.'); return buildReport(logs(d), m, holidays(), today(), d.reviews); },
     'GET /giving': () => ({ kinds: KINDS }),
-    'POST /contributions': (b) => edit((d) => { if (!KINDS.includes(b.kind)) throw bad('기여 방법을 골라 주세요.'); const money = b.kind === '자율 금전 기여', amount = money ? Number(b.amount) : 0; if (money && (!Number.isInteger(amount) || amount < 1 || amount > 10000)) throw bad('금액은 1원부터 10,000원까지 적을 수 있어요.'); d.contributions.push({ id: ++d.seq, month: today().slice(0, 7), kind: b.kind, note: str(b.note, 120, '메모'), amount, received: 0 }); return { ok: true }; }),
+    'POST /contributions': (b) => edit((d) => { if (!KINDS.includes(b.kind)) throw bad('기여 방법을 골라 주세요.'); const money = R.MONEY_KINDS.includes(b.kind), amount = money ? Number(b.amount) : 0; if (money && (!Number.isInteger(amount) || amount < 1 || amount > R.MONEY_MAX)) throw bad('금액은 1원부터 100,000원까지 적을 수 있어요.'); d.contributions.push({ id: ++d.seq, month: today().slice(0, 7), kind: b.kind, note: str(b.note, 120, '메모'), amount, received: 0 }); return { ok: true }; }),
     'DELETE /contributions/:': (_, id) => edit((d) => { d.contributions = d.contributions.filter((c) => c.id !== Number(id)); return { ok: true }; }),
     'GET /me/export': () => { const d = read(); return { format: 'EN-CLUB-WORLD-4', exportedAt: t(), me: me(d), logs: logs(d), up: d.up.map((scene) => ({ scene })), contributions: d.contributions, reviews: d.reviews }; },
     'POST /me/import': (b) => edit((d) => {
@@ -59,7 +59,7 @@ export function createStore(storage, { now = () => new Date(), notice = () => ''
         let l; try { l = clean(r, r.date); } catch { n.skipped++; continue; } put(d, { ...l, status: rest ? 'rest' : r.status === 'done' && !R.studyProblem(l, { today: day, alreadyDone: true }) ? 'done' : 'draft', reason: rest ? String(r.reason || '').slice(0, 60) : '', source: 'restore' }); n.added++;
       }
       const scenes = v3 ? Object.entries(src.up || {}).filter(([, x]) => x).map(([k]) => +k) : (Array.isArray(src.up) ? src.up : []).map((x) => x?.scene); for (const s of scenes) if (Number.isInteger(s) && s >= 1 && s <= 30 && !d.up.includes(s)) d.up.push(s);
-      if (v4 && !d.contributions.length && Array.isArray(src.contributions)) for (const c of src.contributions.slice(0, 200)) if (KINDS.includes(c?.kind) && R.isMonth(c.month)) d.contributions.push({ id: ++d.seq, month: c.month, kind: c.kind, note: String(c.note || '').slice(0, 120), amount: Math.min(10000, Math.max(0, Math.floor(Number(c.amount) || 0))), received: 0 });
+      if (v4 && !d.contributions.length && Array.isArray(src.contributions)) for (const c of src.contributions.slice(0, 200)) if ((KINDS.includes(c?.kind) || R.MONEY_KINDS.includes(c?.kind)) && R.isMonth(c.month)) d.contributions.push({ id: ++d.seq, month: c.month, kind: c.kind, note: String(c.note || '').slice(0, 120), amount: Math.min(R.MONEY_MAX, Math.max(0, Math.floor(Number(c.amount) || 0))), received: 0 });
       const p = v3 ? { strength: src.myStrength, goal: src.myGoal } : src.me || {}; for (const k of ['strength', 'goal']) if (!d.me[k]) d.me[k] = String(p[k] || '').slice(0, 120); return n;
     }),
     'POST /me/delete': (b) => { const d = read(); if (b.confirm !== d?.me.name) throw bad('확인을 위해 내 이름을 똑같이 입력해 주세요.'); storage.removeItem(KEY); return { ok: true }; },
