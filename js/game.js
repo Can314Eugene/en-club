@@ -4,6 +4,7 @@ import { STEPS, BASIC, GUIDE, parseDeck, packs, nextStep, isOpen, starsFor, ques
 import { lines, minFor } from '../shared/rules.js';
 import { coachLine, scramble } from '../shared/coach.js';
 import { shareText } from './today.js';
+import { noteBox } from './note.js';
 let go = () => {}, cur = '', floor = null, play = null, songs = null, song = null, songErr = '';
 export const setGo = (f) => { go = f; };
 const G = () => { const g = local.get('game') || {}; return { done: g.done || {}, mine: g.mine || [], level: g.level || 0, last: g.last || '' }; };
@@ -54,7 +55,7 @@ function drawStairs() {
     h('div', { class: 'stairs' }, STEPS.map((s) => { const v = done[`${floor}-${s.n}`] || 0, open = isOpen(floor, s.n, done); return h('button', { type: 'button', class: `step st${s.n}${v ? ' ok' : ''}${s.n === here ? ' here' : ''}`, disabled: !open, onclick: () => begin(d, floor, s.n) }, h('b', {}, s.n), h('span', {}, s.name), h('small', { 'aria-label': v ? `별 ${v}개` : open ? '도전 가능' : '잠김' }, v ? '★'.repeat(v) + '☆'.repeat(3 - v) : open ? '도전' : '잠김')); })),
     start > 0 && btn(`${start}단계 ${STEPS[start - 1].name} 시작`, () => begin(d, floor, start), 'primary big'),
     h('p', { class: 'muted center' }, n.all ? '모든 계단을 올랐어요. 별을 더 모아 보세요.' : `지금까지 ${total()}계단을 올랐어요.`),
-    h('div', { class: 'breath-more' }, paste, d.id === 'gmp' && songs.length > 1 && btn('다른 노래 고르기', songSheet, 'linkbtn'), btn('내 단계 보기', () => go('guide'), 'linkbtn'))));
+    h('div', { class: 'breath-more' }, btn('문장 뜻 미리 보기', () => studySheet(d, ps[floor]), 'linkbtn'), paste, d.id === 'gmp' && songs.length > 1 && btn('다른 노래 고르기', songSheet, 'linkbtn'), btn('내 단계 보기', () => go('guide'), 'linkbtn'))));
 }
 function songSheet() { sheet('다른 노래 고르기', h('div', { class: 'songlist' }, songs.map((s) => h('button', { type: 'button', onclick: () => { song = s; floor = null; closeSheet(); drawStairs(); } }, h('b', {}, s.song), h('small', {}, `${s.artist} · ${formatDay(s.date)}`))))); }
 function pasteSheet() {
@@ -65,6 +66,10 @@ function pasteSheet() {
     if (!same) put((g) => { g.mine = items; delete g.done.mine; }); closeSheet(); cur = 'mine'; floor = null; drawStairs(); toast(`${items.length}문장으로 계단을 만들었어요.`);
   }, 'primary'), btn('붙여넣기', async () => { try { area.value = await navigator.clipboard.readText(); } catch { area.focus(); toast('칸을 길게 눌러 붙여 넣어 주세요.'); } })));
 }
+
+/** 이 층에서 만날 문장을 뜻, 단어, 응용 문장과 함께 미리 봅니다. */
+const boxOf = (x, id, open) => noteBox(x.en, { open, mate: x.mate, card: id === 'gmp' && song ? cardUrl(song) : '' });
+function studySheet(d, items) { sheet(`${floor + 1}층 문장 미리 보기`, h('ol', { class: 'studylist' }, items.map((x) => h('li', {}, h('div', { class: 'study-en' }, h('b', { lang: 'en' }, x.en), h('button', { type: 'button', class: 'hear', 'aria-label': `${x.en} 듣기`, onclick: () => speak(x.en) }, '🔊')), x.ko && h('p', { class: 'muted' }, x.ko), boxOf(x, d.id))))); }
 
 /* 한 판 */
 function begin(d, p, step) {
@@ -79,7 +84,8 @@ function settle(ok) {
 function drawPlay() {
   const { q, step } = play, st = STEPS[step - 1], fb = h('p', { class: 'feedback gamefb', 'aria-live': 'polite' }), body = h('div', { class: 'gq' }), foot = h('div', { class: 'gfoot' }), bar = h('div'); bar.style.width = (play.right / play.size) * 100 + '%';
   const hear = (label = '듣기') => btn('🔊 ' + label, () => speak(q.en), 'secondary'), ko = q.ko && h('p', { class: 'gko' }, q.ko);
-  const after = (ok, msg) => { settle(ok); fb.textContent = msg; fb.classList.toggle('error', !ok); bar.style.width = (play.right / play.size) * 100 + '%'; fillEl(foot, btn(play.queue.length ? '다음' : '결과 보기', next, 'primary big')); foot.firstChild.focus({ preventScroll: true }); };
+  const after = (ok, msg) => { settle(ok); fb.textContent = msg; fb.classList.toggle('error', !ok); learnMore(); bar.style.width = (play.right / play.size) * 100 + '%'; fillEl(foot, btn(play.queue.length ? '다음' : '결과 보기', next, 'primary big')); foot.firstChild.focus({ preventScroll: true }); };
+  const learnMore = () => { const n = boxOf(q, play.deck); if (n) fb.after(n); };
   const praise = () => (play.combo + 1 >= 3 ? `맞았어요! ${play.combo + 1}번 연속이에요.` : '맞았어요!');
   if (step <= 2) {
     const slot = h('span', { class: 'gslot' }, '\u00a0'), opts = q.options.map((o) => h('button', { type: 'button', class: 'gopt', lang: 'en', onclick: (e) => { const ok = o === q.answer; opts.forEach((b) => { b.disabled = true; if (b.textContent === q.answer) b.classList.add('right'); }); if (!ok) e.currentTarget.classList.add('miss'); if (step === 2) slot.textContent = q.answer; speak(q.en); after(ok, ok ? praise() : '괜찮아요. 조금 뒤에 한 번 더 나와요.'); } }, o));
@@ -90,7 +96,7 @@ function drawPlay() {
     draw(); fillEl(body, ko, ans, toks); fillEl(foot, hear(), btn('하나 지우기', () => { if (!ended) { picked.pop(); draw(); } }));
   } else if (step === 4) {
     fillEl(body, ko || h('p', { class: 'gko' }, '첫 글자를 보고 떠올려 보세요.'), h('p', { class: 'ghint', lang: 'en' }, q.ko ? '' : hint(q.en)));
-    const h1 = body.querySelector('.ghint'), reveal = () => { h1.textContent = q.en; h1.className = 'gen'; speak(q.en); fillEl(foot, btn('말했어요', () => { play.said.push(q.en); settle(true); next(); }, 'primary'), btn('한 번 더', () => { settle(false); next(); })); };
+    const h1 = body.querySelector('.ghint'), reveal = () => { h1.textContent = q.en; h1.className = 'gen'; learnMore(); speak(q.en); fillEl(foot, btn('말했어요', () => { play.said.push(q.en); settle(true); next(); }, 'primary'), btn('한 번 더', () => { settle(false); next(); })); };
     fillEl(foot, btn('정답 보기', reveal, 'primary'), q.ko && btn('첫 글자 힌트', () => { h1.textContent = hint(q.en); }));
   } else {
     const input = h('input', { maxlength: 160, lang: 'en', value: q.en, 'aria-label': '내 문장', autocapitalize: 'sentences', autocomplete: 'off' });

@@ -59,7 +59,9 @@ export function parseGmp(js, today, keep = 40) {
   for (const x of list) {
     if (!/^[A-Za-z0-9_-]+$/.test(x?.id || '') || !/^20\d{2}-\d{2}-\d{2}$/.test(x.date || '') || x.date > today) continue;
     const lyric = (x.items || []).map((i) => norm(i?.[1])), ex = (x.examples || []).flat().filter((e) => Array.isArray(e) && /[A-Za-z]{2}/.test(e[0]) && words(e[0]).length >= 3);
-    const items = uniq(ex.map(([en, ko]) => ({ en: str(en, 160), ko: str(ko, 120) }))).filter((e) => { const k = norm(e.en); return !lyric.some((l) => l && (l === k || l.includes(k) || k.includes(l))); });
+    const all = uniq(ex.map(([en, ko]) => ({ en: str(en, 160), ko: str(ko, 120) }))).filter((e) => { const k = norm(e.en); return !lyric.some((l) => l && (l === k || l.includes(k) || k.includes(l))); });
+    // 수업 카드에서 한 표현에 묶인 두 문장을 서로 이어 둡니다.
+    const items = all.map((e) => { const g = (x.examples || []).find((p) => Array.isArray(p) && p.some((v) => norm(v?.[0]) === norm(e.en))), m = all.find((o) => o !== e && g?.some((v) => norm(v?.[0]) === norm(o.en))); return m ? { ...e, mate: { en: m.en, ko: m.ko } } : e; });
     if (items.length >= 3) out.push({ id: x.id, date: x.date, song: str(x.song, 80), artist: str(x.artist, 80), items: byHardness(items) });
   }
   return out.sort((p, q) => q.date.localeCompare(p.date)).slice(0, keep);

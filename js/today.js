@@ -4,6 +4,7 @@ import { cardFor, fill } from '../shared/content.js';
 import { MODES, minFor, weekProgress, streak, makeupDays, isWeekend, lines, sceneForDate, addDays } from '../shared/rules.js';
 import { scramble } from '../shared/coach.js';
 import { recorderBox } from './recorder.js';
+import { noteBox } from './note.js';
 let form = null, date = null, extra = false, go = () => {};
 export const setGo = (f) => { go = f; };
 const blank = (d) => ({ words: [], voice: false, own: '', mode: S.me.mode, d });
@@ -39,7 +40,7 @@ function breath(root) {
   const rows = card.rows.slice(0, min).map((r, i) => {
     const [a, b] = r.en.split('___'); const input = h('input', { type: 'text', maxlength: 80, value: form.words[i] || '', 'aria-label': `${r.ko} 빈칸`, placeholder: '눌러서 채우기', autocapitalize: 'off', autocomplete: 'off', enterkeyhint: 'next', lang: 'en', oninput: (e) => { form.words[i] = e.target.value; save(); } });
     const picks = r.picks.map((p) => h('button', { type: 'button', class: 'pick', onclick: () => { form.words[i] = p; input.value = p; save(); } }, p));
-    const li = h('li', { class: 'line' }, h('div', { class: 'line-en' }, h('span', {}, a), input, h('span', {}, b)), h('div', { class: 'line-ko' }, h('small', {}, r.ko), h('button', { type: 'button', class: 'hear', 'aria-label': '듣기', onclick: () => speak(fill(r.en, form.words[i] || r.picks[0])) }, '🔊')), h('div', { class: 'picks' }, picks));
+    const li = h('li', { class: 'line' }, h('div', { class: 'line-en' }, h('span', {}, a), input, h('span', {}, b)), h('div', { class: 'line-ko' }, h('small', {}, r.ko), h('button', { type: 'button', class: 'hear', 'aria-label': '듣기', onclick: () => speak(fill(r.en, form.words[i] || r.picks[0])) }, '🔊')), h('div', { class: 'picks' }, picks), noteBox(r.en));
     li.sync = () => { li.classList.toggle('ok', !!form.words[i]?.trim()); picks.forEach((p) => p.setAttribute('aria-pressed', String(p.textContent === form.words[i]?.trim()))); input.size = Math.min(26, Math.max(9, (form.words[i] || '').length + 1)); }; return li;
   });
   function update() {
@@ -60,7 +61,7 @@ function breath(root) {
 function doneCard(root, log) {
   const mk = makeupDays(S.logs, holidays(), S.today).filter((d) => d !== date), rv = S.data.reviews[0], sc = sceneForDate(date);
   fillEl(root, h('div', { class: 'breath done' }, h('div', { class: 'breath-head' }, ring(1, '✓'), h('div', {}, h('p', { class: 'breath-kick' }, date === S.today ? '오늘의 영어' : formatDay(date)), h('h1', {}, date === S.today ? '오늘 영어, 끝!' : '채웠어요!'))),
-    log.waiting && h('p', { class: 'feedback' }, '인터넷이 연결되면 자동으로 저장돼요.'), h('ul', { class: 'mylines' }, lines(log.sentences).map((s) => h('li', {}, h('span', { lang: 'en' }, s), h('button', { type: 'button', class: 'hear', 'aria-label': '듣기', onclick: () => speak(s) }, '🔊')))),
+    log.waiting && h('p', { class: 'feedback' }, '인터넷이 연결되면 자동으로 저장돼요.'), h('ul', { class: 'mylines' }, lines(log.sentences).map((s) => h('li', {}, h('span', { lang: 'en' }, s), h('button', { type: 'button', class: 'hear', 'aria-label': '듣기', onclick: () => speak(s) }, '🔊'), noteBox(s)))),
     h('div', { class: 'actions' }, btn('카톡에 올리기', () => share(shareText(log)), 'primary'), btn('고치기', () => go('learn', { date }), 'secondary')),
     (rv || mk.length > 0 || (sc > 0 && !S.up.has(sc))) && h('div', { class: 'breath-more' }, !!rv && btn('30초 복습하기', () => reviewSheet(), 'linkbtn'), sc > 0 && !S.up.has(sc) && btn(`UP 장면 ${sc}도 봤어요`, async () => { await api('PUT', '/up/' + sc, { done: true }); S.up.add(sc); toast('UP 장면을 체크했어요.'); renderToday(); }, 'linkbtn'), mk.map((d) => btn(`${formatDay(d)}도 채우기`, () => { date = d; renderToday(); }, 'linkbtn')))));
 }
