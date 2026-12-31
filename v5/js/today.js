@@ -11,7 +11,7 @@ export const setGo = (f) => { go = f; };
 const blank = (d) => ({ words: [], voice: false, own: '', mode: S.me.mode, d });
 function load(d) { const v = local.get('today:' + d); form = v && v.d === d ? { ...blank(d), ...v } : blank(d); }
 const sentencesOf = (card, min) => card.rows.slice(0, min).map((r, i) => (form.words[i]?.trim() ? fill(r.en, form.words[i]) : '')).filter(Boolean);
-export const shareText = (l) => `📘 EN Club | ${l.date} ${S.me.name}\n${l.topic || l.category}\n\n${shareLines(l) || lines(l.sentences).map((x, i) => `${i + 1}. ${x}`).join('\n')}${l.question ? `\n\n💬 ${l.question}` : ''}\n${l.voice ? '🎙 말하기 완료' : '🎙 음성은 따로 올릴게요'}`;
+export const shareText = (l) => `📘 EN Club | ${l.date} ${S.me.name}\n${l.topic || l.category}\n\n${shareLines(l) || lines(l.sentences).map((x, i) => `${i + 1}. ${x}`).join('\n')}${l.question ? `\n\n💬 ${l.question}` : ''}\n${l.voice ? '🎙 말하기 완료(스스로 표시)' : '🎙 음성은 따로 올릴게요'}`;
 
 export function renderToday() {
   if (!S.data) return; date ??= S.today; if (date > S.today) date = S.today; if (!form || form.d !== date) load(date); form.mode = S.me.mode;

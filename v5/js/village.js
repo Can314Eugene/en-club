@@ -9,6 +9,7 @@ import { sayBox, quiet, allVoices, voicesOf, player, ago } from './voices.js';
 import { openStar } from './starcard.js';
 import { bedOf } from './scenery.js';
 import { startBed, stopBed, hold, soundOn, setSound } from './sound.js';
+import { proofNow } from './proof.js'; import { NEED } from '../shared/proof.js';
 import { calmMotion } from './universe.js';
 import { joinVillage, leaveVillage, moveVillage, callMember } from './world.js';
 let go = () => {}, v = null; export const setGo = (f) => { go = f; };
@@ -50,10 +51,11 @@ function bye(play) { const my = v, id = my.place; hush(); quiet(); hushBubble(id
 /* 과거의 나 */
 async function pastMe() { const my = v, o = my.old; if (!o) return; const { first, last } = await voicesOf(o.en); if (v !== my || !first) return; hide(); show(h('div', { class: 'villagehead' }, h('b', {}, '과거의 나'), h('button', { type: 'button', class: 'xbtn', 'aria-label': '안내 닫기', onclick: hide }, '✕')), h('p', { class: 'herokick' }, `${ago(first.date)}의 내가 함께 걷고 있어요.`), h('h2', { lang: 'en' }, o.en), h('div', { class: 'mark-pair' }, h('div', { class: 'mark-card' }, h('b', {}, '그때의 목소리'), player(first)), last && h('div', { class: 'mark-card' }, h('b', {}, `${ago(last.date)}의 목소리`), player(last))), h('p', { class: 'walkko' }, '지금의 나는 어떻게 들릴까요?'), sayBox(o.en, { onSaid: () => { shine(o.en, 'said'); }, hold, past: false })); }
 /* 등대: 오늘 만난 문장 */
-function tower() {
-  const my = v, said = my.day.said, open = S.logs[S.today]?.status !== 'done', least = minFor('starter');
+async function tower() {
+  const my = v, said = my.day.said, open = S.logs[S.today]?.status !== 'done', least = minFor('starter'), pf = await proofNow(); if (v !== my || my.place !== 'tower') return;
   show(h('div', { class: 'villagehead' }, h('b', {}, '🗼 등대'), h('button', { type: 'button', class: 'xbtn', 'aria-label': '안내 닫기', onclick: hide }, '✕')), h('h2', {}, said.length ? `오늘 마을에서 ${said.length}문장을 말했어요.` : '아직 켜지 않은 등불이 기다려요.'), said.length > 0 && h('ul', { class: 'walklist' }, said.map((x) => h('li', {}, h('span', {}, h('b', { lang: 'en' }, x.en), h('small', {}, x.ko))))),
     open && said.length >= least ? btn('오늘 영어로 기록하기', async () => { await saveLog(S.today, { status: 'done', mode: said.length >= minFor(S.me.mode) ? S.me.mode : 'starter', category: '생활 영어', topic: '별빛 마을', sentences: said.slice(0, 12).map((x) => x.en).join('\n'), voice: true, shared: !!local.get('shareDefault') }); toast('오늘 영어, 끝! 잘하셨어요.'); leave(); go('home'); }, 'gold big') : open && h('p', { class: 'walkko' }, `소리 내어 말한 문장이 ${least}개면 오늘 영어로 기록할 수 있어요.`),
+    btn(pf.ready ? '인증 카드 받기' : `인증 카드 · 녹음 ${Math.min(NEED, pf.good)}/${NEED}`, () => { leave(); go('proof'); }, 'ghost'),
     said.length > 0 && btn('하늘로 올라가 가락 듣기', () => { const songs = said.slice(-8); hide(); my.panel.classList.add('hidden'); my.scene.rise(() => { if (v !== my) return; leave(); go('walk', { songs }); }); }, open && said.length >= least ? 'ghost' : 'gold big'));
 }
 /** 자동 시험에서 씁니다. */

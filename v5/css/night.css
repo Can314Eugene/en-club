@@ -59,3 +59,11 @@ body.walking .bottomnav,body.walking .header{display:none}.walkframe{position:fi
 .villagecall{position:absolute;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top));max-width:520px;margin:auto;z-index:4}
 .weekly li>span:first-child{display:grid;gap:3px;flex:1;min-width:0}.weekly small{display:block}
 dialog .places{grid-template-columns:1fr 1fr;gap:10px}dialog .place{min-height:0;padding:14px}
+
+/* 오늘의 인증 */
+.prooficon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f3d58a;color:#1a2145;font-weight:800;flex:none}
+.wordpanel{text-align:center}.wordpanel .bigword{font-size:clamp(2.2rem,11vw,3.2rem);margin:4px 0;color:#f3d58a;line-height:1.1}.wordex{font-size:1.25rem;font-weight:700;margin:14px 0 2px}.ownword{margin-top:14px}.ownword form{display:grid;gap:10px;margin:12px 0}
+.proofstate{text-align:center}.proofstate .walklist{text-align:left}.proofmark{font-size:1.2rem;color:#f3d58a;font-weight:800}.prooftip{font-weight:650;margin:4px 0 12px}
+.prooflamps{display:flex;justify-content:center;gap:16px;margin:14px 0}.prooflamps i{width:22px;height:22px;border-radius:50%;background:#2b3768}.prooflamps .on{background:#ffe3a0;box-shadow:0 0 22px 6px #ffcf7a66}
+.proofcard{width:min(100%,360px);height:auto;border-radius:20px;display:block;margin:16px auto}.proofsteps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}.proofsteps li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;counter-increment:s}.proofsteps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#2b3768;font-weight:800}.proofout audio{width:100%;margin:14px 0 6px}
+.proofstate .walklist li>span:first-child{display:grid;gap:2px;flex:1;min-width:0}.proofstate .walklist small{display:block}
