@@ -1,6 +1,6 @@
 // 깃허브판 첫 화면: 로그인 없이 이름만 적습니다. 기록이 흩어지지 않도록 여는 곳을 먼저 정합니다.
 import { $, h, fillEl, btn, api, field, toast } from './core.js';
-const wrap = (...k) => fillEl($('gate'), h('div', { class: 'gatecard' }, h('div', { class: 'gatebrand' }, h('span', { class: 'mark' }, 'EN', h('span', {}, '↗')), 'BNI EN Club World'), k));
+const wrap = (...k) => fillEl($('gate'), h('div', { class: 'gatecard' }, h('div', { class: 'gatebrand' }, h('span', { class: 'mark' }, 'EN', h('span', {}, '↗')), 'EN Club World'), k));
 const ua = navigator.userAgent, home = location.origin + location.pathname;
 const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 export async function gate(skip = false) {
