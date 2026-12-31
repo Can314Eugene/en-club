@@ -1,15 +1,18 @@
 import { LOCAL, $, h, fillEl, S, btn, toast, api, share, download, formatDay, face, act } from './core.js';
 import { toCSV, lines, isMonth } from '../shared/rules.js';
+import { statLine } from './train.js';
+import { renderMarks } from './marks.js';
 let month = '', go; export const setGo = (f) => { go = f; };
 const ST = { done: '완료', rest: '휴식', rest_review: '휴식 확인 중', draft: '연습' };
-export async function renderGrowth() {
+export async function renderGrowth(p) {
+  if (p) renderMarks($('marks')).then(() => p.marks && $('marks').scrollIntoView({ block: 'start', behavior: 'instant' }));
   month ||= S.today.slice(0, 7); const inp = $('recordMonth'); inp.value = month; inp.max = S.today.slice(0, 7); inp.onchange = () => { if (isMonth(inp.value)) { month = inp.value; renderGrowth(); } };
   let r; try { r = await api('GET', '/report?month=' + month); } catch (e) { return toast(e.message); }
-  const diff = r.sentences - r.prevSentences, max = Math.max(4, ...r.weeks.map((w) => w.sentences));
+  const ts = statLine(month), diff = r.sentences - r.prevSentences, max = Math.max(4, ...r.weeks.map((w) => w.sentences));
   const bars = r.weeks.map((w) => { const b = h('i'); b.style.height = Math.max(3, (w.sentences / max) * 100) + '%'; return h('div', { class: 'wbar', title: `${formatDay(w.start)} 주: ${w.sentences}문장` }, h('b', {}, w.sentences || ''), h('span', {}, b), h('small', {}, `${+w.start.slice(5, 7)}/${+w.start.slice(8)}`)); });
   fillEl($('report'), h('div', { class: 'bignum' }, h('strong', {}, r.sentences), h('span', {}, '문장을 내 말로 했어요')), r.prevSentences > 0 && h('p', { class: 'muted' }, diff === 0 ? '지난달과 같아요.' : `지난달보다 ${Math.abs(diff)}문장 ${diff > 0 ? '많아요' : '적어요. 천천히 이어가면 돼요'}.`),
     h('div', { class: 'wbars', role: 'img', 'aria-label': '주별 문장 수 ' + r.weeks.map((w) => `${formatDay(w.start)} 주 ${w.sentences}문장`).join(', ') }, bars),
-    h('dl', { class: 'facts' }, [['학습한 날', r.target ? `${r.days}일 (목표일 ${r.target}일)` : `${r.days}일`], ['말하기', `${r.speaking}일`], ['새로 쓴 단어', `${r.newWords}개`], ['문장 길이', r.avgLength ? `평균 ${r.avgLength}단어${r.prevAvgLength ? ` (지난달 ${r.prevAvgLength})` : ''}` : '기록 전'], ['원투원', `${r.paired}일`], ['복습', r.review.rate === null ? '시작 전' : `${r.review.right}/${r.review.tried} 맞음`]].map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])),
+    h('dl', { class: 'facts' }, [['학습한 날', r.target ? `${r.days}일 (목표일 ${r.target}일)` : `${r.days}일`], ['말하기', `${r.speaking}일`], ['새로 쓴 단어', `${r.newWords}개`], ['문장 길이', r.avgLength ? `평균 ${r.avgLength}단어${r.prevAvgLength ? ` (지난달 ${r.prevAvgLength})` : ''}` : '기록 전'], ['원투원', `${r.paired}일`], ['복습', r.review.rate === null ? '시작 전' : `${r.review.right}/${r.review.tried} 맞음`], ...(ts ? [['지난 문장 다시 쓴 날', ts.again], ['보기 없이 바로 나온 말', ts.hit]] : [])].map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])),
     r.newWordList.length > 0 && h('div', {}, h('h3', {}, '이번 달 처음 쓴 단어'), h('div', { class: 'words' }, r.newWordList.map((w) => h('span', { lang: 'en' }, w)))), h('div', { class: 'note' }, h('b', {}, '다음 한 걸음'), h('p', {}, r.next)),
     h('details', {}, h('summary', {}, '어떻게 계산하나요?'), h('p', {}, '목표일은 그 달 평일에서 공휴일과 휴식을 뺀 날이고, 오늘까지만 셉니다. 새 단어는 이전 달까지의 내 문장에 없던 단어예요. 시험 점수가 아니라 학습 활동을 보여 주는 숫자예요.')));
   $('copySummary').onclick = act(() => share(`🌱 EN Club ${+month.slice(5)}월 | ${S.me.name}\n학습 ${r.days}일 · 내 문장 ${r.sentences}개 · 말하기 ${r.speaking}일\n새로 쓴 단어 ${r.newWords}개 · 원투원 ${r.paired}일`));

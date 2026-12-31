@@ -1,5 +1,5 @@
 // 말하기 계단: 고르기 → 빈칸 → 순서 → 안 보고 말하기 → 내 이야기. 진행은 이 기기에 저장합니다.
-import { GMP, $, h, fillEl, S, btn, toast, speak, share, saveLog, api, local, field, sheet, closeSheet, confirmSheet, formatDay } from './core.js';
+import { GMP, $, h, fillEl, S, btn, toast, speak, hush, share, saveLog, api, local, field, sheet, closeSheet, confirmSheet, formatDay } from './core.js';
 import { STEPS, BASIC, GUIDE, parseDeck, packs, nextStep, isOpen, starsFor, question, hint, parseGmp, byHardness, uniq, shuffle, norm } from '../shared/game.js';
 import { lines, minFor } from '../shared/rules.js';
 import { coachLine, scramble } from '../shared/coach.js';
@@ -30,7 +30,7 @@ export function openGame(p = {}) {
   const ds = decks(); if (p.deck) { cur = p.deck; floor = null; } if (!ds.some((d) => d.id === cur)) cur = ds.some((d) => d.id === G().last) ? G().last : ds[0].id;
   if (cur === 'gmp' && !songs) loadSongs(); play ? drawPlay() : drawStairs();
 }
-export function leave() { play = null; try { speechSynthesis.cancel(); } catch { /* 지원하지 않는 브라우저 */ } }
+export function leave() { play = null; hush(); }
 
 /* 굿모닝팝스 */
 let loading = false;

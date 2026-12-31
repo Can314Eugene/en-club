@@ -1,4 +1,5 @@
 import { todayKST, formatDay, dow, isWeekend } from '../shared/rules.js';
+import { sayFiles, pieces, bestVoice } from '../shared/say.js'; import { VOICES } from '../shared/voicelist.js';
 import { LOCAL, GMP, send, voiceUrl } from './transport.js';
 export { LOCAL, GMP, voiceUrl };
 export const $ = (id) => document.getElementById(id);
@@ -42,9 +43,22 @@ export async function copy(v, msg = '복사했어요. 카카오톡에 붙여 넣
 /** 휴대폰에서는 공유 창(카카오톡 선택), 그 밖에는 복사 */
 export async function share(text) { if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } } await copy(text); }
 export function download(text, name, type) { const u = URL.createObjectURL(new Blob([text], { type })); h('a', { href: u, download: name }).click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+// 듣기: 앱에 있는 문장은 미리 만든 원어민 발음 파일로, 직접 쓴 문장은 이 기기에서 가장 자연스러운 영어 음성으로 읽습니다.
+const clip = typeof Audio === 'undefined' ? null : new Audio(); let turn = 0; if (clip) clip.preload = 'auto';
+try { speechSynthesis.getVoices(); } catch { /* 지원하지 않는 브라우저 */ }
+export const hush = () => { turn++; if (clip) { clip.onended = null; clip.pause(); } try { speechSynthesis.cancel(); } catch { /* 지원하지 않는 브라우저 */ } };
+export const voiceMode = () => { const v = local.get('voice'); return v === 'w' || v === 'm' ? v : 'mix'; };
+/** 원어민 발음 파일의 주소. 한 문장이고 파일이 있을 때만 */
+export const modelUrl = (en) => { const f = sayFiles(en, VOICES, voiceMode()); return f?.length === 1 ? `voice/${f[0]}.m4a` : ''; };
+/** 다 읽으면 끝나는 약속을 돌려줍니다. 중간에 멈추면 끝나지 않습니다. */
 export function speak(s, rate = 0.85) {
-  if (!s.trim()) return toast('읽을 영어 문장을 먼저 써 주세요.'); if (!('speechSynthesis' in window)) return toast('이 브라우저는 영어 읽기를 지원하지 않아요.');
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = 'en-US'; u.rate = rate; const v = speechSynthesis.getVoices().find((x) => x.lang === 'en-US' && x.localService); if (v) u.voice = v; speechSynthesis.speak(u);
+  if (!s.trim()) { toast('읽을 영어 문장을 먼저 써 주세요.'); return new Promise(() => {}); }
+  hush(); const my = turn, mode = voiceMode(), files = clip && sayFiles(s, VOICES, mode);
+  return new Promise((ok) => {
+    const device = (text) => { if (!('speechSynthesis' in window)) return toast('이 브라우저는 영어 읽기를 지원하지 않아요.'); const u = new SpeechSynthesisUtterance(text), v = bestVoice(speechSynthesis.getVoices(), mode === 'm' ? 'm' : 'w'); u.lang = v?.lang || 'en-US'; u.rate = rate; if (v) u.voice = v; u.onend = () => my === turn && ok(); speechSynthesis.speak(u); };
+    if (!files) return device(s); let i = 0;
+    const next = () => { if (my !== turn) return; if (i >= files.length) return ok(); clip.src = `voice/${files[i]}.m4a`; clip.defaultPlaybackRate = clip.playbackRate = rate < 0.8 ? 0.72 : 1; clip.onended = () => { i++; setTimeout(next, i < files.length ? 260 : 0); }; clip.play().catch((e) => { if (my === turn && !['AbortError', 'NotAllowedError'].includes(e.name)) device(pieces(s).slice(i).join(' ')); }); }; next();
+  });
 }
 export function sheet(title, ...body) {
   const d = $('sheet'); fillEl(d, h('div', { class: 'sheet-head' }, h('h2', {}, title), h('button', { class: 'xbtn', 'aria-label': '닫기', onclick: () => d.close() }, '✕')), h('div', { class: 'sheet-body' }, body));
@@ -56,13 +70,14 @@ export function confirmSheet(title, text, yes, danger) {
 }
 export const btn = (label, fn, cls = 'secondary', attrs = {}) => h('button', { type: 'button', class: cls, onclick: act(fn), ...attrs }, label);
 export const field = (label, input, hint) => h('label', {}, label, hint && h('span', { class: 'fieldhint' }, hint), input);
-export const AV = ['#0c6958', '#3d6fb4', '#b4553d', '#7a55a8', '#a07714', '#2b7d8f', '#a8476f', '#4d6b2f'];
+export const AV = ['#0c6958', '#3d6fb4', '#b4553d', '#7a55a8', '#8a6510', '#2b7d8f', '#a8476f', '#4d6b2f'];
 /** CSP 때문에 style 속성 대신 CSSOM을 씁니다. */
 export const face = (p, cls = 'face') => { const e = h('span', { class: cls, 'aria-hidden': 'true' }, [...(p.name || '?')][0]); e.style.background = AV[p.color % 8] || AV[0]; return e; };
 export { formatDay, dow };
 // 이 기기에 남기는 임시 저장(전송 실패 대비). 회원별로 나눕니다.
 const k = (n) => `enclub4:${S.me?.id || 0}:${n}`;
-export const local = { get(n) { try { return JSON.parse(localStorage.getItem(k(n)) || 'null'); } catch { return null; } }, set(n, v) { try { v === null ? localStorage.removeItem(k(n)) : localStorage.setItem(k(n), JSON.stringify(v)); } catch { /* 저장 공간이 막힌 브라우저 */ } }, wipe() { try { Object.keys(localStorage).filter((x) => x.startsWith('enclub4:')).forEach((x) => localStorage.removeItem(x)); } catch { /* 무시 */ } } };
+let closed = false; // 모두 지운 뒤 새로 열리기 전까지, 화면이 다시 그려지며 옛 기록을 되살리지 않게 막습니다.
+export const local = { get(n) { try { return JSON.parse(localStorage.getItem(k(n)) || 'null'); } catch { return null; } }, set(n, v) { if (closed) return; try { v === null ? localStorage.removeItem(k(n)) : localStorage.setItem(k(n), JSON.stringify(v)); } catch { /* 저장 공간이 막힌 브라우저 */ } }, wipe() { closed = true; try { Object.keys(localStorage).filter((x) => x.startsWith('enclub4:')).forEach((x) => localStorage.removeItem(x)); } catch { /* 무시 */ } } };
 /** 완료 저장: 인터넷이 끊기면 기기에 두었다가 연결되면 다시 보냅니다. */
 export async function saveLog(date, body) {
   try { const r = await api('PUT', '/logs/' + date, body); S.logs[date] = r.log; delete S.drafts[date]; local.set('queue', (local.get('queue') || []).filter((x) => x.date !== date)); local.set('today:' + date, null); S.data.team = r.team; return 'saved'; }

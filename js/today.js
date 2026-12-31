@@ -1,29 +1,31 @@
 // 오늘 한 화면: 듣고 → 채우고 → 말하고 → 끝.
 import { $, h, fillEl, S, act, btn, toast, speak, share, saveLog, refresh, api, local, sheet, closeSheet, field, formatDay, holidays, dayTitle, isRestful } from './core.js';
 import { cardFor, fill } from '../shared/content.js';
-import { MODES, minFor, weekProgress, streak, makeupDays, isWeekend, lines, sceneForDate, addDays } from '../shared/rules.js';
+import { MODES, minFor, weekProgress, makeupDays, isWeekend, lines, sceneForDate, addDays } from '../shared/rules.js';
 import { scramble } from '../shared/coach.js';
 import { recorderBox } from './recorder.js';
 import { noteBox } from './note.js';
-let form = null, date = null, extra = false, go = () => {};
+import { trainCard, afterCard, shareLines } from './train.js';
+let form = null, date = null, extra = false, light = false, go = () => {};
 export const setGo = (f) => { go = f; };
 const blank = (d) => ({ words: [], voice: false, own: '', mode: S.me.mode, d });
 function load(d) { const v = local.get('today:' + d); form = v && v.d === d ? { ...blank(d), ...v } : blank(d); }
 const sentencesOf = (card, min) => card.rows.slice(0, min).map((r, i) => (form.words[i]?.trim() ? fill(r.en, form.words[i]) : '')).filter(Boolean);
-export const shareText = (l) => `📘 EN Club | ${l.date} ${S.me.name}\n${l.topic || l.category}\n\n${lines(l.sentences).map((x, i) => `${i + 1}. ${x}`).join('\n')}${l.question ? `\n\n💬 ${l.question}` : ''}\n${l.voice ? '🎙 말하기 완료' : '🎙 음성은 따로 올릴게요'}`;
+export const shareText = (l) => `📘 EN Club | ${l.date} ${S.me.name}\n${l.topic || l.category}\n\n${shareLines(l) || lines(l.sentences).map((x, i) => `${i + 1}. ${x}`).join('\n')}${l.question ? `\n\n💬 ${l.question}` : ''}\n${l.voice ? '🎙 말하기 완료' : '🎙 음성은 따로 올릴게요'}`;
 
 export function renderToday() {
   if (!S.data) return; date ??= S.today; if (date > S.today) date = S.today; if (!form || form.d !== date) load(date); form.mode = S.me.mode;
-  const root = $('todayCard'), log = S.logs[date], w = weekProgress(S.logs, holidays(), S.today), st = streak(S.logs, holidays(), S.today);
+  const root = $('todayCard'), log = S.logs[date], w = weekProgress(S.logs, holidays(), S.today), st = Object.values(S.logs).filter((l) => l.status === 'done').length;
   $('hello').textContent = `${S.me.name}님, ${hello()}`; $('todayLabel').textContent = formatDay(S.today) + (dayTitle(S.today) ? ' · ' + dayTitle(S.today).title : '');
   $('notice').classList.toggle('hidden', !S.data.club.notice); $('notice').textContent = S.data.club.notice;
-  fillEl($('weekDots'), w.days.map((d) => h('button', { type: 'button', class: 'day-dot ' + d.state, disabled: !['done', 'open', 'today'].includes(d.state), 'aria-label': `${d.name}요일 ${LABEL[d.state]}`, 'aria-pressed': String(d.date === date), onclick: () => { date = d.date; extra = false; renderToday(); } }, h('span', {}, d.name), h('i', {}, MARK[d.state]))));
-  $('weekText').textContent = w.target ? (w.done >= w.target ? '이번 주를 다 채웠어요!' : `이번 주 ${w.done}/${w.target}일`) : '이번 주는 쉬는 주예요'; $('streakText').textContent = st > 1 ? `${st}일째 이어오는 중` : '';
+  fillEl($('weekDots'), w.days.map((d) => h('button', { type: 'button', class: 'day-dot ' + d.state, disabled: !['done', 'open', 'today'].includes(d.state), 'aria-label': `${d.name}요일 ${LABEL[d.state]}`, 'aria-pressed': String(d.date === date), onclick: () => { date = d.date; extra = light = false; renderToday(); } }, h('span', {}, d.name), h('i', {}, MARK[d.state]))));
+  $('weekText').textContent = w.target ? (w.done >= w.target ? '이번 주를 다 채웠어요!' : `이번 주 ${w.done}/${w.target}일`) : '이번 주는 쉬는 주예요'; $('streakText').textContent = st > 1 ? `모두 ${st}일 함께했어요` : '';
   if (log?.status === 'done' && !extra) return doneCard(root, log);
   if (log?.status === 'rest' && !extra) return calm(root, '오늘은 쉬는 날로 해 두었어요', '푹 쉬고, 내일 한 문장으로 다시 만나요.');
   if (log?.status === 'rest_review' && !extra) return calm(root, '휴식을 확인하고 있어요', '운영진이 확인하면 목표에서 빠져요. 그동안 연습해도 괜찮아요.');
   if (date === S.today && isRestful(date) && !extra) { const mk = makeupDays(S.logs, holidays(), S.today); return calm(root, isWeekend(date) ? '주말은 쉬어도 좋아요' : `${dayTitle(date)?.title || '공휴일'}, 푹 쉬세요`, mk.length ? `못 한 날은 일요일 밤까지 채울 수 있어요.` : '하고 싶을 때만 한 문장 해요.', mk.map((d) => btn(`${formatDay(d)} 채우기`, () => { date = d; renderToday(); }, 'primary'))); }
-  breath(root);
+  if (light) return breath(root); const back = date !== S.today && btn('오늘로 돌아가기', () => { date = S.today; renderToday(); }, 'linkbtn');
+  trainCard(root, date, { light: () => { light = true; renderToday(); $('todayCard').scrollIntoView({ block: 'start' }); }, more: [btn('내 문장 직접 쓰기', () => go('learn', { date }), 'linkbtn'), btn('카톡 글 붙여넣기', () => go('sync'), 'linkbtn')], rest: [btn('오늘은 쉴래요', restSheet, 'linkbtn'), back] });
 }
 const MARK = { done: '✓', rest: '–', review: '…', holiday: '휴', future: '', today: '', open: '' };
 const LABEL = { done: '완료', rest: '휴식', review: '휴식 확인 중', holiday: '공휴일', future: '아직', today: '오늘', open: '채울 수 있어요' };
@@ -55,14 +57,14 @@ function breath(root) {
     h('div', { class: 'breath-head' }, ringBox, h('div', {}, h('p', { class: 'breath-kick' }, makeup ? `${formatDay(date)} 채우기` : `오늘의 영어 · 약 ${form.mode === 'starter' ? 1 : 2}분`), h('h1', {}, card.title))),
     h('ol', { class: 'linelist' }, rows), h('div', { class: 'sayrow' }, btn('전체 듣기', () => speak(card.rows.slice(0, min).map((r, i) => fill(r.en, form.words[i] || r.picks[0])).join(' ')), 'secondary'), say),
     h('details', { class: 'recwrap' }, h('summary', {}, '내 목소리 녹음해서 들어보기'), recorderBox(() => date, () => { form.voice = true; save(); })), finish,
-    h('div', { class: 'breath-more' }, btn('내 문장 직접 쓰기', () => go('learn', { date, sentences: sentencesOf(card, min).join('\n'), mode: form.mode, topic: card.title }), 'linkbtn'), btn('카톡 글 붙여넣기', () => go('sync'), 'linkbtn'), btn('오늘은 쉴래요', restSheet, 'linkbtn'), makeup && btn('오늘로 돌아가기', () => { date = S.today; renderToday(); }, 'linkbtn'))));
+    h('div', { class: 'breath-more' }, btn('훈련으로 돌아가기', () => { light = false; renderToday(); }, 'linkbtn'), btn('내 문장 직접 쓰기', () => go('learn', { date, sentences: sentencesOf(card, min).join('\n'), mode: form.mode, topic: card.title }), 'linkbtn'), btn('카톡 글 붙여넣기', () => go('sync'), 'linkbtn'), btn('오늘은 쉴래요', restSheet, 'linkbtn'), makeup && btn('오늘로 돌아가기', () => { date = S.today; renderToday(); }, 'linkbtn'))));
   update();
 }
 function doneCard(root, log) {
   const mk = makeupDays(S.logs, holidays(), S.today).filter((d) => d !== date), rv = S.data.reviews[0], sc = sceneForDate(date);
   fillEl(root, h('div', { class: 'breath done' }, h('div', { class: 'breath-head' }, ring(1, '✓'), h('div', {}, h('p', { class: 'breath-kick' }, date === S.today ? '오늘의 영어' : formatDay(date)), h('h1', {}, date === S.today ? '오늘 영어, 끝!' : '채웠어요!'))),
     log.waiting && h('p', { class: 'feedback' }, '인터넷이 연결되면 자동으로 저장돼요.'), h('ul', { class: 'mylines' }, lines(log.sentences).map((s) => h('li', {}, h('span', { lang: 'en' }, s), h('button', { type: 'button', class: 'hear', 'aria-label': '듣기', onclick: () => speak(s) }, '🔊'), noteBox(s)))),
-    h('div', { class: 'actions' }, btn('카톡에 올리기', () => share(shareText(log)), 'primary'), btn('고치기', () => go('learn', { date }), 'secondary')),
+    h('div', { class: 'actions' }, btn('카톡에 올리기', () => share(shareText(log)), 'primary'), btn('고치기', () => go('learn', { date }), 'secondary')), afterCard(date),
     (rv || mk.length > 0 || (sc > 0 && !S.up.has(sc))) && h('div', { class: 'breath-more' }, !!rv && btn('30초 복습하기', () => reviewSheet(), 'linkbtn'), sc > 0 && !S.up.has(sc) && btn(`UP 장면 ${sc}도 봤어요`, async () => { await api('PUT', '/up/' + sc, { done: true }); S.up.add(sc); toast('UP 장면을 체크했어요.'); renderToday(); }, 'linkbtn'), mk.map((d) => btn(`${formatDay(d)}도 채우기`, () => { date = d; renderToday(); }, 'linkbtn')))));
 }
 export function restSheet() {
@@ -79,4 +81,4 @@ export function reviewSheet() {
   const next = btn('다음', () => (S.data.reviews.length ? reviewSheet() : (closeSheet(), renderToday())), 'primary hidden'); draw();
   sheet('내가 썼던 문장', ans, toks, fb, h('div', { class: 'actions' }, btn('처음부터', () => { picked.length = 0; fb.textContent = ''; draw(); }, 'secondary'), btn('정답 듣기', () => speak(r.sentence), 'secondary'), next));
 }
-export const resetDay = () => { if (date !== S.today) { date = S.today; extra = false; } };
+export const resetDay = () => { light = false; if (date !== S.today) { date = S.today; extra = false; } };

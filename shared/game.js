@@ -79,9 +79,9 @@ export const BASIC = byHardness([
 
 /** 말하기 5단계 안내. 화면과 문서가 같은 내용을 씁니다. */
 export const GUIDE = [
-  { n: 1, name: '고르기', mode: 'starter', who: '영어가 아직 낯설어요', today: '빈칸 두 개를 골라 읽고, 안 보고 한 번 더 말해요.', time: '1분', cert: '2문장', up: '10일 동안 했다면' },
-  { n: 2, name: '바꾸기', mode: 'starter', who: '읽는 건 괜찮아요', today: '내 일과 사업 이야기로 바꾸고, because로 이유를 붙여요.', time: '5분', cert: '2문장', up: '보기 없이 10일 했다면' },
-  { n: 3, name: '쓰기', mode: 'builder', who: '짧은 문장은 만들 수 있어요', today: '오늘 한 일이나 업무를 네 문장으로 쓰고, 덮고 말해요.', time: '10분', cert: '4문장', up: '네 문장을 10일 썼다면' },
-  { n: 4, name: '안 보고 말하기', mode: 'builder', who: '쓰면 되는데 말이 안 나와요', today: '사업 주제를 하나 골라, 안 보고 1분 동안 말해요.', time: '15분', cert: '4문장 + 음성 1분', up: '멈춰도 끝까지 말할 수 있다면' },
-  { n: 5, name: '대화하기', mode: 'challenger', who: '대화를 이어 가고 싶어요', today: '사업 질문에 2분 동안 답하고, 상대에게 되물어요.', time: '20분', cert: '4문장 + 질문 1개 + 음성 2분', up: '새 회원의 짝이 되어 주세요' },
+  { n: 1, name: '바로 답하기', mode: 'starter', who: '영어가 아직 낯설어요', today: '짧은 질문을 듣고, 짧게 답해요.', time: '5분', cert: '2문장', up: '열 번 가운데 여덟 번 바로 답한다면' },
+  { n: 2, name: '바꿔 말하기', mode: 'starter', who: '읽는 건 괜찮아요', today: '표현 하나에서 뒷말만 내 일로 바꿔요.', time: '5분', cert: '2문장', up: '새 상황 세 개를 막힘없이 말한다면' },
+  { n: 3, name: '이유 붙이기', mode: 'builder', who: '짧은 문장은 만들 수 있어요', today: 'because로 이유를 붙여 45초 말해요.', time: '6분', cert: '4문장', up: '안 보고 45초를 이어 말한다면' },
+  { n: 4, name: '되묻고 풀기', mode: 'builder', who: '준비한 말은 할 수 있어요', today: '질문에 답하고, 상대에게 되물어요.', time: '7분', cert: '4문장 + 음성 1분', up: '돌발 질문 두 개에 답하고 되묻는다면' },
+  { n: 5, name: '합의하기', mode: 'challenger', who: '대화를 이어 가고 싶어요', today: 'if와 but으로 조건을 주고받아요.', time: '8분', cert: '4문장 + 질문 1개 + 음성 2분', up: '새 회원의 짝이 되어 주세요' },
 ];

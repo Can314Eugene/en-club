@@ -1,5 +1,5 @@
 // 서버와 화면이 같은 기준을 쓰도록 날짜·학습 규칙을 한곳에 둡니다. (한국시간 기준)
-export const VERSION = '4.0.0';
+export const VERSION = '5.0.0';
 export const UP_START = '2027-01-04';
 export const UP_WEEKS = 15;
 export const WEEKDAYS = ['월', '화', '수', '목', '금'];

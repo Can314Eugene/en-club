@@ -1,12 +1,11 @@
 // 레벨 테스트 화면. 점수는 남기지 않고, 정한 단계만 저장합니다.
-import { $, h, fillEl, S, local, btn, toast, speak } from './core.js';
+import { $, h, fillEl, S, local, btn, toast, speak, hush } from './core.js';
 import { ROUNDS, MOST, newTest, current, answer } from '../shared/level.js';
 import { GUIDE } from '../shared/game.js';
 import { scramble } from '../shared/coach.js';
 import { setLevel } from './game.js';
 let go = () => {}, t = null;
 export const setGo = (f) => { go = f; };
-const hush = () => { try { speechSynthesis.cancel(); } catch { /* 지원하지 않는 브라우저 */ } };
 export function leave() { t = null; hush(); }
 export function openLevel() { t ? draw() : intro(); }
 function intro() {
