@@ -28,8 +28,8 @@ const textOf = (p) => `✅ EN Club 인증 | ${S.today} ${S.me.name}\n오늘의 �
 /** 아직 오늘 기록이 없으면 함께 남깁니다. 이미 한 기록과 쉬는 날은 건드리지 않습니다. */
 async function log(p) { if (S.logs[S.today]) return; try { await saveLog(S.today, { status: 'done', mode: p.good >= minFor(S.me.mode) && MODES[S.me.mode] ? S.me.mode : 'starter', category: '생활 영어', topic: `오늘의 단어 ${p.word.word}`, sentences: p.all.filter((r) => r.ok).slice(0, 12).map((r) => r.en).join('\n'), voice: true, shared: !!local.get('shareDefault') }); toast('오늘 영어로도 기록했어요.'); } catch { /* 기록하지 못해도 카드는 쓸 수 있습니다 */ } }
 async function send(f) {
-  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer: coarse)').matches) { try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; } }
-  const u = URL.createObjectURL(f); h('a', { href: u, download: f.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('파일로 저장했어요. 카톡에서 이 파일을 골라 올려 주세요.');
+  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ files: [f] }); return local.set('sent', S.today); } catch (e) { if (e.name === 'AbortError') return; } }
+  const u = URL.createObjectURL(f); h('a', { href: u, download: f.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 4000); local.set('sent', S.today); toast('파일로 저장했어요. 카톡에서 이 파일을 골라 올려 주세요.');
 }
 /** 여러 녹음을 0.5초 간격으로 이어 한 파일로. 이 기기 안에서만 합니다. */
 export async function joinVoices(list) {

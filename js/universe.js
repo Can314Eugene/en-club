@@ -34,7 +34,7 @@ export function renderHero() {
   syncLogs(); const el = $('skyHero'), all = stars(), x = today(), mine = !!starOf(x.en), old = mine && x.from < S.today, st = stage(all.length), e = explain(x.en);
   if (!el.firstChild) { fillEl(el, h('canvas', { class: 'herocanvas', 'aria-hidden': 'true' }), h('div', { class: 'herotext' })); hero = createSky(el.firstChild, { lift: -0.27 }); } hero.set(all); hero.mark(mine ? x.id : null);
   fillEl(el.lastChild, h('p', { class: 'herokick' }, old ? GREET[(+S.today.slice(-2)) % 3] : '하루 한 문장이면 충분해요.'), h('p', { class: 'herolabel' }, old ? '오늘 다시 만난 한 문장' : '오늘의 한 문장'), h('h1', { lang: 'en' }, x.en), h('p', { class: 'heroko' }, x.ko || e.pattern?.ko || ''),
-    h('div', { class: 'actions center' }, btn('🔊 듣기', () => speak(x.en), 'ghost'), btn(mine ? '별 열기' : '＋ 별로 담기', () => { if (mine || collect({ en: x.en, ko: x.ko, cat: x.cat, src: '기본 표현' })) { renderHero(); openStar(x.en); } }, 'ghost')), btn('영어 산책 시작하기', () => go('walk'), 'gold big'), h('button', { type: 'button', class: 'herostat', onclick: () => go('universe') }, all.length ? `내 별 ${all.length.toLocaleString()}개 · ${st.name}` : '아직 빈 하늘이에요', h('b', {}, '우주 둘러보기')));
+    h('div', { class: 'actions center' }, btn('🔊 듣기', () => speak(x.en), 'ghost'), btn(mine ? '별 열기' : '＋ 별로 담기', () => { if (mine || collect({ en: x.en, ko: x.ko, cat: x.cat, src: '기본 표현' })) { renderHero(); openStar(x.en); } }, 'ghost')), btn('영어 산책 시작하기', () => go('walk'), 'ghost big'), h('button', { type: 'button', class: 'herostat', onclick: () => go('universe') }, all.length ? `내 별 ${all.length.toLocaleString()}개 · ${st.name}` : '아직 빈 하늘이에요', h('b', {}, '우주 둘러보기')));
 }
 /** 크게 보기 */
 export function openUniverse(p = {}) {

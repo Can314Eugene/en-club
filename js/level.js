@@ -1,9 +1,9 @@
 // 레벨 테스트 화면. 점수는 남기지 않고, 정한 단계만 저장합니다.
 import { $, h, fillEl, S, local, btn, toast, speak, hush } from './core.js';
 import { ROUNDS, MOST, newTest, current, answer } from '../shared/level.js';
-import { GUIDE } from '../shared/game.js';
+import { STAGES, inStage } from '../shared/path.js';
 import { scramble } from '../shared/coach.js'; import { orderBox } from './order.js';
-import { setLevel } from './game.js';
+import { setLevel } from './game.js'; import { placeAt } from './path.js';
 let go = () => {}, t = null;
 export const setGo = (f) => { go = f; };
 export function leave() { t = null; hush(); }
@@ -27,7 +27,7 @@ function draw() {
   kick.focus({ preventScroll: true }); if (q.kind === 'reply') speak(q.en);
 }
 function result(n) {
-  const g = GUIDE[n - 1], use = async (k) => { try { await setLevel(k); } catch (e) { return toast(e.message); } t = null; go('home'); toast(`${k}단계로 정했어요.`); };
-  fillEl($('levelBody'), h('article', { class: 'panel gamepanel gresult' }, h('p', { class: 'muted' }, '지금 나에게 맞는 단계는'), h('p', { class: 'levelnum' }, `${n}단계`), h('h2', {}, g.name), h('p', { class: 'gtoday' }, g.today), h('p', { class: 'small-text' }, `하루 ${g.time} · 인증 ${g.cert}`), btn(`${n}단계로 시작하기`, () => use(n), 'primary big'),
-    h('div', { class: 'breath-more' }, n > 1 && btn('한 단계 쉽게 시작', () => use(n - 1), 'linkbtn'), btn('다섯 단계 보기', () => { t = null; go('guide'); }, 'linkbtn'), btn('다시 해 보기', () => { t = newTest(); draw(); }, 'linkbtn')), h('p', { class: 'muted small-text' }, '실력을 매기는 점수가 아니라 시작할 곳이에요. 언제든 바꿀 수 있어요.')));
+  const g = STAGES[n - 1], ex = inStage(n)[0], use = async (k) => { try { await setLevel(k); placeAt(k); } catch (e) { return toast(e.message); } t = null; go('home'); toast(`${k}단계로 정했어요.`); };
+  fillEl($('levelBody'), h('article', { class: 'panel gamepanel gresult' }, h('p', { class: 'muted' }, '지금 나에게 맞는 단계는'), h('p', { class: 'levelnum' }, `${n}단계`), h('h2', {}, g.name), h('p', { class: 'gtoday' }, g.does), h('p', { class: 'small-text' }, '이런 문장부터 만나요: ', h('b', { lang: 'en' }, ex.en)), btn(`${n}단계로 시작하기`, () => use(n), 'primary big'),
+    h('div', { class: 'breath-more' }, n > 1 && btn('한 단계 쉽게 시작', () => use(n - 1), 'linkbtn'), btn('여섯 단계 길 보기', () => { t = null; go('steps'); }, 'linkbtn'), btn('다시 해 보기', () => { t = newTest(); draw(); }, 'linkbtn')), h('p', { class: 'muted small-text' }, '실력을 매기는 점수가 아니라 시작할 곳이에요. 언제든 바꿀 수 있어요.')));
 }

@@ -13,15 +13,18 @@
 <nav aria-label="주 메뉴"><a class="nav" href="#home">우주</a><a class="nav" href="#shelf">책장</a><a class="nav" href="#capture">담기</a><a class="nav" href="#speak">회화<i class="badge pairN hidden"></i></a><a class="nav" href="#world" data-server>클럽하우스</a><a class="nav" href="#records">성장</a></nav><a class="settings" href="#menu" aria-label="전체 메뉴">☰<i class="badge todoN hidden"></i></a></div></header>
 <main class="wrap" id="app" tabindex="-1">
 <section id="home" class="page">
+  <article id="pathCard" class="pathcard"></article>
   <article id="skyHero" class="skyhero"></article>
   <div class="homehead"><div><p id="hello"></p><p id="todayLabel" class="muted"></p></div><span id="streakText" class="streak"></span></div>
   <p id="notice" class="note hidden"></p>
-  <article id="todayCard" class="todaycard"></article>
   <article class="weekcard"><div class="weekline"><b id="weekText"></b><a href="#records">내 기록</a></div><div class="week-dots" id="weekDots"></div></article>
+  <details id="homeMore" class="homemore"><summary>더 하고 싶을 때</summary><div>
+  <article id="todayCard" class="todaycard"></article>
   <a class="clubstrip proofstrip" href="#proof"><span class="prooficon" aria-hidden="true">✓</span><span><b>오늘의 인증</b><small id="proofNext">오늘의 단어</small></span><em>열기</em></a>
   <a class="clubstrip queststrip" href="#quest"><span class="questicon" aria-hidden="true">👑</span><span><b>영어 퀘스트</b><small id="questNext">이번 주 단어 길</small></span><em>도전</em></a>
   <a class="clubstrip" href="#game"><span class="stair" aria-hidden="true"><i></i><i></i><i></i></span><span><b>말하기 계단</b><small id="gameNext">1분 게임</small></span><em>한 판 하기</em></a>
   <a class="clubstrip" href="#world" data-server><span class="clubdot" aria-hidden="true"></span><span><b>클럽하우스</b><small id="onlineN">확인하는 중</small></span><em>들어가기</em></a>
+  </div></details>
 </section>
 <section id="universe" class="page hidden"><h1 class="sr">나의 영어 우주</h1><div id="universeBody"></div></section>
 <section id="shelf" class="page hidden"><div class="page-heading"><h1>내 영어 책장</h1><p>마음에 든 문장을 만난 곳마다 한 권씩 꽂아요.</p></div><div id="shelfBody"></div></section>
@@ -30,6 +33,7 @@
 <section id="village" class="page hidden"><h1 class="sr">별빛 마을</h1><div id="villageBody"></div></section>
 <section id="proof" class="page hidden"><div class="page-heading"><h1>오늘의 인증</h1><p>세 문장을 녹음하면 인증 카드가 나와요. 하나에는 오늘의 단어를 넣어 주세요.</p></div><div id="proofBody"></div></section>
 <section id="speak" class="page hidden"><div class="page-heading"><h1>회화</h1><p>모은 문장을 꺼내 내 말로 만들어요.</p></div><div id="speakBody"></div></section>
+<section id="steps" class="page hidden"><h1 class="sr">매일 한 걸음</h1><div id="stepsBody"></div></section>
 <section id="quest" class="page hidden"><div class="page-heading"><h1>영어 퀘스트</h1><p>한 칸에 1~2분. 짝 맞추기부터 보스까지 걸어요.</p></div><div id="questBody"></div></section>
 <section id="game" class="page hidden"><div class="page-heading"><h1>말하기 계단</h1><p>같은 문장을 다섯 번 다르게 만나요. 한 판은 1분이면 끝나요.</p></div><div id="gameBody"></div></section>
 <section id="train" class="page hidden"><div class="page-heading"><h1>말하기 훈련</h1><p>한 주에 장면 하나. 배운 말을 닷새 동안 다르게 꺼내 써요.</p></div><div id="trainBody"></div></section>

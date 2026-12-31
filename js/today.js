@@ -18,7 +18,7 @@ export function renderToday() {
   const root = $('todayCard'), log = S.logs[date], w = weekProgress(S.logs, holidays(), S.today), st = Object.values(S.logs).filter((l) => l.status === 'done').length;
   $('hello').textContent = `${S.me.name}님, ${hello()}`; $('todayLabel').textContent = formatDay(S.today) + (dayTitle(S.today) ? ' · ' + dayTitle(S.today).title : '');
   $('notice').classList.toggle('hidden', !S.data.club.notice); $('notice').textContent = S.data.club.notice;
-  fillEl($('weekDots'), w.days.map((d) => h('button', { type: 'button', class: 'day-dot ' + d.state, disabled: !['done', 'open', 'today'].includes(d.state), 'aria-label': `${d.name}요일 ${LABEL[d.state]}`, 'aria-pressed': String(d.date === date), onclick: () => { date = d.date; extra = light = false; renderToday(); } }, h('span', {}, d.name), h('i', {}, MARK[d.state]))));
+  fillEl($('weekDots'), w.days.map((d) => h('button', { type: 'button', class: 'day-dot ' + d.state, disabled: !['done', 'open', 'today'].includes(d.state), 'aria-label': `${d.name}요일 ${LABEL[d.state]}`, 'aria-pressed': String(d.date === date), onclick: () => { date = d.date; extra = light = false; $('homeMore').open = true; renderToday(); } }, h('span', {}, d.name), h('i', {}, MARK[d.state]))));
   $('weekText').textContent = w.target ? (w.done >= w.target ? '이번 주를 다 채웠어요!' : `이번 주 ${w.done}/${w.target}일`) : '이번 주는 쉬는 주예요'; $('streakText').textContent = st > 1 ? `모두 ${st}일 함께했어요` : '';
   if (log?.status === 'done' && !extra) return doneCard(root, log);
   if (log?.status === 'rest' && !extra) return calm(root, '오늘은 쉬는 날로 해 두었어요', '푹 쉬고, 내일 한 문장으로 다시 만나요.');
