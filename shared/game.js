@@ -62,7 +62,7 @@ export function parseGmp(js, today, keep = 40) {
     const all = uniq(ex.map(([en, ko]) => ({ en: str(en, 160), ko: str(ko, 120) }))).filter((e) => { const k = norm(e.en); return !lyric.some((l) => l && (l === k || l.includes(k) || k.includes(l))); });
     // 수업 카드에서 한 표현에 묶인 두 문장을 서로 이어 둡니다.
     const items = all.map((e) => { const g = (x.examples || []).find((p) => Array.isArray(p) && p.some((v) => norm(v?.[0]) === norm(e.en))), m = all.find((o) => o !== e && g?.some((v) => norm(v?.[0]) === norm(o.en))); return m ? { ...e, mate: { en: m.en, ko: m.ko } } : e; });
-    if (items.length >= 3) out.push({ id: x.id, date: x.date, song: str(x.song, 80), artist: str(x.artist, 80), items: byHardness(items) });
+    if (items.length >= 3) out.push({ id: x.id, date: x.date, song: str(x.song, 80), artist: str(x.artist, 80), quest: /^[\w-]{1,120}\.html$/.test(x.quest || '') ? x.quest : '', items: byHardness(items) });
   }
   return out.sort((p, q) => q.date.localeCompare(p.date)).slice(0, keep);
 }

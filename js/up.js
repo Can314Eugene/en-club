@@ -16,6 +16,6 @@ function edit(n, s = {}) { const a = h('input', { maxlength: 160, value: s.expre
 let chosen = [];
 function quest() {
   const [en, ko] = UP_LINES[q % UP_LINES.length], fb = h('p', { class: 'feedback', 'aria-live': 'polite' }), tell = (text, full) => { fb.textContent = full ? (text === en ? '맞았어요!' : '순서가 조금 달라요. 단어를 옮겨 보세요.') : ''; fb.classList.toggle('error', full && text !== en); }, box = orderBox(scramble(en), { start: chosen, onChange: (text, full, list) => { chosen = list; tell(text, full); if (full && text === en) speak(en); } }); tell(box.text(), box.full());
-  fillEl($('quest'), h('p', {}, `“${ko}”를 영어로 만들어 보세요.`), box.el, fb, h('div', { class: 'actions' }, btn('처음부터', () => box.reset()), btn('다음 문장', () => { q++; chosen = []; quest(); }, 'primary')));
+  fillEl($('orderQuest'), h('p', {}, `“${ko}”를 영어로 만들어 보세요.`), box.el, fb, h('div', { class: 'actions' }, btn('처음부터', () => box.reset()), btn('다음 문장', () => { q++; chosen = []; quest(); }, 'primary')));
 }
 function play() { const [t, ...ls] = ROLEPLAY[role % ROLEPLAY.length]; fillEl($('roleplay'), h('h3', {}, t), ls.map((l) => h('p', { class: 'roleline', lang: 'en' }, l.replace('___', '(내 대답을 말해 보세요)'))), h('div', { class: 'actions' }, btn('듣기', () => speak(ls.filter((l) => !l.includes('___')).map((l) => l.slice(3)).join(' '))), btn('다른 상황', () => { role++; play(); }), !LOCAL && btn('클럽하우스에서 같이 하기', () => go('world', { room: 'up' }), 'primary'))); }

@@ -22,3 +22,7 @@ export function playTune({ notes, secs }, onNote) {
   timers.push(setTimeout(() => { tune = null; done(true); }, (secs + 0.8) * 1000)); tune.stop = () => { timers.forEach(clearTimeout); oscs.forEach((o) => { try { o.stop(); } catch { /* 이미 끝남 */ } }); done(false); }; return end;
 }
 export function stopTune() { const t = tune; tune = null; t?.stop?.(); }
+/** 퀘스트 효과음. 짧고 작게, 끌 수 있습니다. */
+export const sfxOn = () => local.get('sfx') !== false; export const setSfx = (v) => local.set('sfx', v);
+const TONES = { ok: [[660, 0], [880, 0.08]], combo: [[660, 0], [880, 0.07], [1175, 0.14]], no: [[262, 0], [220, 0.1]], win: [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.3]] };
+export function sfx(kind) { if (!sfxOn()) return; try { const c = open(); if (!c) return; for (const [f, at] of TONES[kind]) { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.22); } } catch { /* 소리를 못 내는 브라우저 */ } }

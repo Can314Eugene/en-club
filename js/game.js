@@ -40,6 +40,8 @@ async function loadSongs() {
   catch { songs = Array.isArray(old) && old.length ? old : null; songErr = songs ? '' : '팝송 자료를 받지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
   loading = false; song = songs?.[0] || null; if (!$('game').classList.contains('hidden') && cur === 'gmp' && !play) drawStairs();
 }
+/** 퀘스트에서도 같은 팝송 자료를 씁니다. */
+export async function songList() { if (!songs) await loadSongs(); return songs || []; }
 const cardUrl = (s) => `${GMP}cards/${s.id}.html`;
 
 /* 계단 화면 */
