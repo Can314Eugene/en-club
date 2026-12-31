@@ -2,7 +2,7 @@
 import { $, h, fillEl, S, local, btn, toast, speak, hush } from './core.js';
 import { ROUNDS, MOST, newTest, current, answer } from '../shared/level.js';
 import { GUIDE } from '../shared/game.js';
-import { scramble } from '../shared/coach.js';
+import { scramble } from '../shared/coach.js'; import { orderBox } from './order.js';
 import { setLevel } from './game.js';
 let go = () => {}, t = null;
 export const setGo = (f) => { go = f; };
@@ -17,9 +17,8 @@ function draw() {
   const opts = (list, lang) => h('div', { class: 'gopts' }, list.map((o) => h('button', { type: 'button', class: 'gopt', lang, onclick: () => pick(o) }, o))), hear = (label) => btn('🔊 ' + label, () => speak(q.en), 'secondary'); let dunno = btn('잘 모르겠어요', () => pick(null), 'linkbtn dontknow');
   if (q.kind === 'mean') fillEl(body, h('p', { class: 'gen', lang: 'en' }, q.en), h('div', { class: 'ghear' }, hear('듣기')), opts(q.options, 'ko'));
   else if (q.kind === 'order') {
-    const ws = scramble(q.en), picked = [], ans = h('p', { class: 'answer', lang: 'en', 'aria-live': 'polite' }), toks = h('div', { class: 'tokens' }), done = btn('다음', () => pick(picked.map((i) => ws[i]).join(' ')), 'primary');
-    const put = () => { ans.textContent = picked.map((i) => ws[i]).join(' ') || '첫 단어부터 눌러 주세요.'; done.disabled = picked.length < ws.length; fillEl(toks, ws.map((w, i) => h('button', { type: 'button', class: 'token', lang: 'en', disabled: picked.includes(i), onclick: () => { picked.push(i); put(); } }, w))); };
-    put(); fillEl(body, h('p', { class: 'gko' }, q.ko), ans, toks); fillEl(foot, btn('하나 지우기', () => { picked.pop(); put(); }), done);
+    const done = btn('다음', () => pick(box.text()), 'primary'), box = orderBox(scramble(q.en), { onChange: (_, full) => { done.disabled = !full; } }); done.disabled = true;
+    fillEl(body, h('p', { class: 'gko' }, q.ko), box.el); fillEl(foot, btn('처음부터', () => box.reset()), done);
   } else if (q.kind === 'situ') fillEl(body, h('p', { class: 'gko' }, q.ko), opts(q.options, 'en'));
   else if (q.kind === 'reply') { const text = h('p', { class: 'gen hidden', lang: 'en' }, q.en); fillEl(body, h('div', { class: 'ghear' }, hear('다시 듣기'), btn('글자로 보기', () => text.classList.remove('hidden'), 'secondary')), text, opts(q.options, 'en')); }
   else { fillEl(body, h('p', { class: 'gen', lang: 'en' }, q.en), h('p', { class: 'gko' }, q.ko), h('div', { class: 'ghear' }, hear('듣기')), h('p', { class: 'muted' }, '말해 보니 어떠셨어요?'), h('div', { class: 'gopts' }, q.options.map((o, i) => h('button', { type: 'button', class: 'gopt', onclick: () => pick(i) }, o)))); dunno = null; }

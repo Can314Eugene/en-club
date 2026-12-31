@@ -1,6 +1,6 @@
 import { LOCAL, $, h, fillEl, S, btn, toast, speak, api, formatDay, sheet, field, closeSheet, refresh } from './core.js';
 import { UP_WEEKS, upWeekOf, sceneDate, UP_CATEGORY } from '../shared/rules.js';
-import { scramble } from '../shared/coach.js';
+import { scramble } from '../shared/coach.js'; import { orderBox } from './order.js';
 import { UP_LINES, ROLEPLAY } from '../shared/content.js';
 let week = 0, q = 0, role = 0, go;
 export const setGo = (f) => { go = f; };
@@ -15,8 +15,7 @@ export function renderUp() {
 function edit(n, s = {}) { const a = h('input', { maxlength: 160, value: s.expression || '' }), b = h('input', { maxlength: 160, value: s.meaning || '' }), c = h('input', { maxlength: 200, value: s.question || '' }); sheet(`Scene ${n} 질문 등록`, h('p', { class: 'muted' }, '직접 만든 표현과 질문만 적어 주세요. 영화 대사나 교재 본문은 옮기지 않아요.'), field('자작 표현', a), field('뜻', b), field('대화 질문', c), btn('저장', async () => { await api('PUT', '/admin/scenes/' + n, { expression: a.value, meaning: b.value, question: c.value }); closeSheet(); await refresh(); renderUp(); toast('저장했어요.'); }, 'primary')); }
 let chosen = [];
 function quest() {
-  const [en, ko] = UP_LINES[q % UP_LINES.length], words = scramble(en), text = chosen.map((i) => words[i]).join(' '), full = chosen.length === words.length;
-  fillEl($('quest'), h('p', {}, `“${ko}”를 영어로 만들어 보세요.`), h('p', { class: 'answer', 'aria-live': 'polite' }, text || '단어를 순서대로 눌러 주세요.'), h('div', { class: 'tokens' }, words.map((w, i) => h('button', { type: 'button', class: 'token', disabled: chosen.includes(i), onclick: () => { chosen.push(i); if (chosen.length === words.length && chosen.map((x) => words[x]).join(' ') === en) speak(en); quest(); } }, w))),
-    h('p', { class: 'feedback' + (full && text !== en ? ' error' : ''), 'aria-live': 'polite' }, full ? (text === en ? '맞았어요!' : '순서가 조금 달라요.') : ''), h('div', { class: 'actions' }, btn('다시', () => { chosen = []; quest(); }), btn('다음 문장', () => { q++; chosen = []; quest(); }, 'primary')));
+  const [en, ko] = UP_LINES[q % UP_LINES.length], fb = h('p', { class: 'feedback', 'aria-live': 'polite' }), tell = (text, full) => { fb.textContent = full ? (text === en ? '맞았어요!' : '순서가 조금 달라요. 단어를 옮겨 보세요.') : ''; fb.classList.toggle('error', full && text !== en); }, box = orderBox(scramble(en), { start: chosen, onChange: (text, full, list) => { chosen = list; tell(text, full); if (full && text === en) speak(en); } }); tell(box.text(), box.full());
+  fillEl($('quest'), h('p', {}, `“${ko}”를 영어로 만들어 보세요.`), box.el, fb, h('div', { class: 'actions' }, btn('처음부터', () => box.reset()), btn('다음 문장', () => { q++; chosen = []; quest(); }, 'primary')));
 }
 function play() { const [t, ...ls] = ROLEPLAY[role % ROLEPLAY.length]; fillEl($('roleplay'), h('h3', {}, t), ls.map((l) => h('p', { class: 'roleline', lang: 'en' }, l.replace('___', '(내 대답을 말해 보세요)'))), h('div', { class: 'actions' }, btn('듣기', () => speak(ls.filter((l) => !l.includes('___')).map((l) => l.slice(3)).join(' '))), btn('다른 상황', () => { role++; play(); }), !LOCAL && btn('클럽하우스에서 같이 하기', () => go('world', { room: 'up' }), 'primary'))); }

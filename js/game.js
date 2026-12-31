@@ -2,7 +2,7 @@
 import { GMP, $, h, fillEl, S, btn, toast, speak, hush, share, saveLog, api, local, field, sheet, closeSheet, confirmSheet, formatDay } from './core.js';
 import { STEPS, BASIC, GUIDE, parseDeck, packs, nextStep, isOpen, starsFor, question, hint, parseGmp, byHardness, uniq, shuffle, norm } from '../shared/game.js';
 import { lines, minFor } from '../shared/rules.js';
-import { coachLine, scramble } from '../shared/coach.js';
+import { coachLine, scramble } from '../shared/coach.js'; import { orderBox } from './order.js';
 import { shareText } from './today.js';
 import { noteBox } from './note.js';
 let go = () => {}, cur = '', floor = null, play = null, songs = null, song = null, songErr = '';
@@ -91,9 +91,8 @@ function drawPlay() {
     const slot = h('span', { class: 'gslot' }, '\u00a0'), opts = q.options.map((o) => h('button', { type: 'button', class: 'gopt', lang: 'en', onclick: (e) => { const ok = o === q.answer; opts.forEach((b) => { b.disabled = true; if (b.textContent === q.answer) b.classList.add('right'); }); if (!ok) e.currentTarget.classList.add('miss'); if (step === 2) slot.textContent = q.answer; speak(q.en); after(ok, ok ? praise() : '괜찮아요. 조금 뒤에 한 번 더 나와요.'); } }, o));
     fillEl(body, step === 1 ? [h('div', { class: 'ghear' }, hear('다시 듣기'), btn('천천히', () => speak(q.en, 0.55), 'secondary')), q.ko && h('details', {}, h('summary', {}, '뜻 보기'), ko)] : [h('p', { class: 'gen', lang: 'en' }, q.before, q.before && !/(^|\s)["'(]$/.test(q.before) ? ' ' : '', slot, /^[\w]/.test(q.after) ? ' ' : '', q.after), ko, h('div', { class: 'ghear' }, hear())], h('div', { class: 'gopts' + (step === 2 ? ' short' : '') }, opts));
   } else if (step === 3) {
-    const ws = scramble(q.en), picked = [], ans = h('p', { class: 'answer', lang: 'en', 'aria-live': 'polite' }), toks = h('div', { class: 'tokens' }); let ended = false;
-    const draw = () => { ans.textContent = picked.map((i) => ws[i]).join(' ') || '첫 단어부터 눌러 주세요.'; fillEl(toks, ws.map((w, i) => h('button', { type: 'button', class: 'token', lang: 'en', disabled: ended || picked.includes(i), onclick: () => { picked.push(i); if (picked.length === ws.length) { ended = true; const ok = norm(picked.map((j) => ws[j]).join(' ')) === norm(q.en); draw(); speak(q.en); after(ok, ok ? praise() : `정답: ${q.en}`); } else draw(); } }, w))); };
-    draw(); fillEl(body, ko, ans, toks); fillEl(foot, hear(), btn('하나 지우기', () => { if (!ended) { picked.pop(); draw(); } }));
+    const check = btn('확인', () => { const ok = norm(box.text()) === norm(q.en); box.lock(); speak(q.en); after(ok, ok ? praise() : `정답: ${q.en}`); }, 'primary'), box = orderBox(scramble(q.en), { onChange: (_, full) => { check.disabled = !full; } }); check.disabled = true;
+    fillEl(body, ko, box.el); fillEl(foot, hear(), btn('처음부터', () => box.reset()), check);
   } else if (step === 4) {
     fillEl(body, ko || h('p', { class: 'gko' }, '첫 글자를 보고 떠올려 보세요.'), h('p', { class: 'ghint', lang: 'en' }, q.ko ? '' : hint(q.en)));
     const h1 = body.querySelector('.ghint'), reveal = () => { h1.textContent = q.en; h1.className = 'gen'; learnMore(); speak(q.en); fillEl(foot, btn('말했어요', () => { play.said.push(q.en); settle(true); next(); }, 'primary'), btn('한 번 더', () => { settle(false); next(); })); };

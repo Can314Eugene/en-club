@@ -13,7 +13,7 @@ export const ROUNDS = [
     { en: 'You should have told me earlier.', options: ['더 일찍 말해 주지 그랬어요.', '아까 저한테 말했잖아요.', '이제 저한테 말해야 해요.'] },
     { en: 'It slipped my mind.', options: ['깜빡 잊었어요.', '마음이 바뀌었어요.', '길에서 미끄러졌어요.'] },
   ] },
-  { kind: 'order', name: '문장 만들기', tip: '단어를 순서대로 눌러 주세요.', items: [
+  { kind: 'order', name: '문장 만들기', tip: '단어를 누르거나 끌어서 문장을 만들어 주세요.', items: [
     { biz: 1, en: "I'm calling to ask about your new service.", ko: '새 서비스에 대해 여쭤보려고 전화드렸어요.' },
     { biz: 1, en: 'Do you know when the contract will be signed?', ko: '계약이 언제 체결되는지 아세요?' },
     { biz: 1, en: 'Who is in charge of the marketing budget?', ko: '마케팅 예산은 누가 담당하세요?' },

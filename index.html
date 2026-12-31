@@ -18,6 +18,7 @@
   <p id="notice" class="note hidden"></p>
   <article id="todayCard" class="todaycard"></article>
   <article class="weekcard"><div class="weekline"><b id="weekText"></b><a href="#records">내 기록</a></div><div class="week-dots" id="weekDots"></div></article>
+  <a class="clubstrip proofstrip" href="#proof"><span class="prooficon" aria-hidden="true">✓</span><span><b>오늘의 인증</b><small id="proofNext">오늘의 단어</small></span><em>열기</em></a>
   <a class="clubstrip" href="#game"><span class="stair" aria-hidden="true"><i></i><i></i><i></i></span><span><b>말하기 계단</b><small id="gameNext">1분 게임</small></span><em>한 판 하기</em></a>
   <a class="clubstrip" href="#world" data-server><span class="clubdot" aria-hidden="true"></span><span><b>클럽하우스</b><small id="onlineN">확인하는 중</small></span><em>들어가기</em></a>
 </section>
@@ -26,6 +27,7 @@
 <section id="capture" class="page hidden"><div class="page-heading"><h1>표현 담기</h1><p>오늘 마음에 든 한 문장이면 충분해요.</p></div><div id="captureBody"></div></section>
 <section id="walk" class="page hidden"><div id="walkBody"></div></section>
 <section id="village" class="page hidden"><h1 class="sr">별빛 마을</h1><div id="villageBody"></div></section>
+<section id="proof" class="page hidden"><div class="page-heading"><h1>오늘의 인증</h1><p>세 문장을 녹음하면 인증 카드가 나와요. 하나에는 오늘의 단어를 넣어 주세요.</p></div><div id="proofBody"></div></section>
 <section id="speak" class="page hidden"><div class="page-heading"><h1>회화</h1><p>모은 문장을 꺼내 내 말로 만들어요.</p></div><div id="speakBody"></div></section>
 <section id="game" class="page hidden"><div class="page-heading"><h1>말하기 계단</h1><p>같은 문장을 다섯 번 다르게 만나요. 한 판은 1분이면 끝나요.</p></div><div id="gameBody"></div></section>
 <section id="train" class="page hidden"><div class="page-heading"><h1>말하기 훈련</h1><p>한 주에 장면 하나. 배운 말을 닷새 동안 다르게 꺼내 써요.</p></div><div id="trainBody"></div></section>
@@ -83,7 +85,7 @@
     <details><summary>역할 돌아가기</summary><p>매주 큐레이터 한 명, 월말 정모 진행 두 명이 돌아가며 맡아요.</p></details>
   </div></article></div></div>
 </section>
-<section id="menu" class="page hidden"><div class="page-heading"><h1>나</h1></div><article class="panel" id="meTop"></article><article class="panel" id="mePast"></article><h2 class="listtitle">EN Club과 설정</h2><div class="menulist"><a href="#world" data-server><b>클럽하우스</b><small>지금 모인 회원과 이야기</small></a><a href="#records"><b>나의 성장</b><small>기록, 목소리 비교, 배지</small></a><a href="#talk"><b>영어 원투원<i class="badge pairN hidden"></i></b><small>짝 찾기, 오늘의 질문</small></a><a href="#train"><b>말하기 훈련</b><small>이번 주 장면과 다섯 가지 훈련</small></a><a href="#guide"><b>말하기 5단계</b><small>레벨 테스트, 모임 약속</small></a><a href="#game"><b>말하기 계단</b><small>내 문장과 팝송으로 하는 1분 게임</small></a><a href="#learn"><b>내 문장 쓰기</b><small>자유 주제, 지난 날짜 채우기</small></a><a href="#up"><b>UP 챌린지</b><small>장면, 어순 퀘스트, 역할극</small></a><a href="#sync"><b>카톡 인증</b><small>카톡 글 붙여넣기</small></a><a href="#rules"><b>나눔과 약속</b><small>재능기부, 기여금과 회비</small></a><a href="#settings"><b>설정</b><small>알림, 내 데이터, 백업</small></a><a href="#admin" class="adminonly" data-server><b>운영실<i class="badge todoN hidden"></i></b><small>회원 초대, 카톡 일괄 반영</small></a></div></section>
+<section id="menu" class="page hidden"><div class="page-heading"><h1>나</h1></div><article class="panel" id="meTop"></article><article class="panel" id="mePast"></article><h2 class="listtitle">EN Club과 설정</h2><div class="menulist"><a href="#world" data-server><b>클럽하우스</b><small>지금 모인 회원과 이야기</small></a><a href="#records"><b>나의 성장</b><small>기록, 목소리 비교, 배지</small></a><a href="#proof"><b>오늘의 인증</b><small>오늘의 단어, 인증 카드</small></a><a href="#talk"><b>영어 원투원<i class="badge pairN hidden"></i></b><small>짝 찾기, 오늘의 질문</small></a><a href="#train"><b>말하기 훈련</b><small>이번 주 장면과 다섯 가지 훈련</small></a><a href="#guide"><b>말하기 5단계</b><small>레벨 테스트, 모임 약속</small></a><a href="#game"><b>말하기 계단</b><small>내 문장과 팝송으로 하는 1분 게임</small></a><a href="#learn"><b>내 문장 쓰기</b><small>자유 주제, 지난 날짜 채우기</small></a><a href="#up"><b>UP 챌린지</b><small>장면, 어순 퀘스트, 역할극</small></a><a href="#sync"><b>카톡 인증</b><small>카톡 글 붙여넣기</small></a><a href="#rules"><b>나눔과 약속</b><small>재능기부, 기여금과 회비</small></a><a href="#settings"><b>설정</b><small>알림, 내 데이터, 백업</small></a><a href="#admin" class="adminonly" data-server><b>운영실<i class="badge todoN hidden"></i></b><small>회원 초대, 카톡 일괄 반영</small></a></div></section>
 <section id="settings" class="page hidden"><div class="page-heading"><h1>설정</h1></div><div class="cols"><div><article class="panel" id="setMe"></article><article class="panel" id="setVoice"></article><article class="panel" id="setHabit"></article></div><div><article class="panel" id="setPrivacy"></article><article class="panel" id="setAccount"></article></div></div></section>
 <section id="admin" class="page hidden" data-server><div class="page-heading"><h1>운영실</h1></div><div class="kpis" id="kpi"></div><div class="tabs" id="adminTabs" role="group" aria-label="운영실 메뉴"></div><div id="adminBody"></div></section>
 </main>

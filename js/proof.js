@@ -1,0 +1,54 @@
+// 오늘의 인증: 오늘의 단어 → 녹음 세 문장 → 인증 카드와 내 목소리. 누르기 전에는 아무것도 밖으로 나가지 않습니다.
+import { $, h, fillEl, S, btn, toast, speak, hush, share, copy, saveLog, local, formatDay } from './core.js';
+import { proofOf, wordOf, hasWord, NEED, wav } from '../shared/proof.js';
+import { PLACES } from '../shared/stars.js'; import { MODES, minFor, addDays } from '../shared/rules.js';
+import { allVoices, sayBox, quiet, player } from './voices.js';
+let go = () => {}, run = 0; export const setGo = (f) => { go = f; }; export function leave() { run++; hush(); quiet(); }
+export const proofNow = async () => { const rows = (await allVoices()).filter((x) => x.date === S.today); return proofOf(rows.map((x) => ({ en: x.en, len: x.fact?.len || 0, at: x.at || 0, x })), S.today); };
+const left = (p) => (p.ready ? '' : p.good >= NEED ? `오늘의 단어 ‘${p.word.word}’ 한 문장만 남았어요` : `${NEED - p.good}문장 더 녹음하면 돼요`);
+export async function proofStrip() { const el = $('proofNext'); if (!el) return; const w = wordOf(S.today); el.textContent = `오늘의 단어 ${w.word}`; const p = await proofNow(); el.textContent = p.ready ? '인증 카드가 준비됐어요' : `오늘의 단어 ${w.word} · 녹음 ${Math.min(NEED, p.good)}/${NEED}`; }
+export function openProof() {
+  leave(); const my = run, w = wordOf(S.today), status = h('article', { class: 'panel proofstate', 'aria-live': 'polite' }), mine = h('div'), input = h('input', { maxlength: 120, placeholder: `예: ${w.en}`, 'aria-label': `오늘의 단어 ${w.word}, 내 문장`, autocomplete: 'off', autocapitalize: 'sentences' }), refresh = () => draw(status, my);
+  fillEl($('proofBody'), h('article', { class: 'panel wordpanel' }, h('p', { class: 'breath-kick' }, `${formatDay(S.today)} 오늘의 단어`), h('h2', { class: 'bigword', lang: 'en' }, w.word), h('p', { class: 'muted' }, w.ko), h('p', { class: 'wordex', lang: 'en' }, w.en), h('p', { class: 'muted' }, w.exko), h('div', { class: 'actions center' }, btn('🔊 듣기', () => { speak(w.en); }, 'ghost')), sayBox(w.en, { onSaid: refresh, past: false }),
+    h('details', { class: 'ownword' }, h('summary', {}, '내 문장으로 말하기'), h('form', { onsubmit: (e) => { e.preventDefault(); const t = input.value.trim(); if (!t) return; if (!hasWord(t, w)) return toast(`오늘의 단어 ‘${w.word}’도 넣어 주세요.`); quiet(); input.blur(); fillEl(mine, h('p', { class: 'wordex', lang: 'en' }, t), sayBox(t, { onSaid: refresh, past: false })); } }, input, h('button', { class: 'secondary' }, '이 문장으로 말하기')), mine)),
+    status, h('p', { class: 'muted center small-text' }, '실제로 녹음한 문장만 세어요. 발음과 문법은 보지 않아요.'), h('div', { class: 'actions center' }, btn('이번 주 단어 복사', () => { const m = addDays(S.today, -((new Date(S.today + 'T00:00:00Z').getUTCDay() + 6) % 7)); copy(['[이번 주 오늘의 단어]', ...[0, 1, 2, 3, 4].map((i) => { const d = addDays(m, i), x = wordOf(d); return `${formatDay(d)} ${x.word} (${x.ko})\n예) ${x.en}`; })].join('\n')); }, 'linkbtn')));
+  proofNow().then((p) => { if (my !== run) return; if (p.ready) $('proofBody').prepend(status); draw(status, my); });
+}
+async function draw(el, my) {
+  const p = await proofNow(); if (my !== run) return; const lamps = h('div', { class: 'prooflamps', role: 'img', 'aria-label': `녹음 ${Math.min(NEED, p.good)}/${NEED}` }, [0, 1, 2].map((i) => h('i', { class: i < p.good ? 'on' : '' }))), short = p.all.filter((r) => !r.ok);
+  fillEl(el, h('h2', {}, p.ready ? '오늘의 인증이 됐어요' : `오늘 녹음 ${p.good}문장`), lamps, !p.ready && h('p', { class: 'prooftip' }, left(p)), p.all.length > 0 && h('ul', { class: 'walklist' }, p.all.map((r) => h('li', {}, h('span', {}, h('b', { lang: 'en' }, r.en), h('small', {}, r.ok ? `${r.len}초${r.word ? ' · 오늘의 단어' : ''}` : '목소리가 너무 짧거나 작아요. 다시 녹음해 주세요.')), h('span', { class: 'proofmark', 'aria-hidden': 'true' }, r.ok ? '✓' : '↻')))),
+    !p.ready && p.good < NEED && h('div', { class: 'actions center' }, btn('별빛 마을에서 말하기', () => go('village'), 'gold'), btn('상황 속에서 말하기', () => go('speak'), 'ghost')), !p.ready && p.good >= NEED && btn('위로 가서 말하기', () => $('proof').scrollIntoView({ block: 'start', behavior: 'smooth' }), 'gold'), short.length > 0 && p.ready && h('p', { class: 'muted small-text' }, '짧은 녹음은 카드에 넣지 않아요.'));
+  if (!p.ready) return;
+  const canvas = h('canvas', { class: 'proofcard', role: 'img', 'aria-label': `인증 카드. ${S.me.name}, ${S.today}, 녹음 ${p.pick.length}문장` }), box = h('div', { class: 'proofout' }, h('p', { class: 'muted' }, '카드를 만들고 있어요.')); el.append(box);
+  const [img, voice] = await Promise.all([card(canvas, p), joinVoices(p.pick.map((r) => r.x)).catch(() => null)]); if (my !== run || !box.isConnected) return; const tag = `EN_Club_${S.today.slice(5).replace('-', '')}_${S.me.name.replace(/[^\p{L}\p{N}]+/gu, '')}`, files = [img && new File([img], tag + '.png', { type: 'image/png' }), voice && new File([voice], tag + '.wav', { type: 'audio/wav' })];
+  fillEl(box, canvas, h('ol', { class: 'proofsteps' }, h('li', {}, btn('인증 카드 올리기', () => send(files[0]), 'gold big')), h('li', {}, files[1] ? btn('내 목소리 올리기', () => send(files[1]), 'gold big') : h('p', { class: 'muted' }, '이 휴대폰에서는 목소리를 묶지 못했어요. 카톡에서 음성을 따로 남겨 주세요.'))), files[1] && player(voice), h('p', { class: 'muted small-text' }, '두 가지를 모두 올리면 인증이 끝나요. 공유 창에서 카카오톡과 우리 방을 고르세요. 카톡으로 안 넘어가면 음성 메시지로 오늘의 단어 문장을 말해 주세요.'), btn('문장을 글로 올리기', () => share(textOf(p)), 'linkbtn'));
+  await log(p);
+}
+const textOf = (p) => `✅ EN Club 인증 | ${S.today} ${S.me.name}\n오늘의 단어: ${p.word.word}\n\n${p.pick.map((r, i) => `${i + 1}. ${r.en}`).join('\n')}\n🎙 앱에서 직접 녹음 ${p.pick.length}문장 · ${p.secs}초`;
+/** 아직 오늘 기록이 없으면 함께 남깁니다. 이미 한 기록과 쉬는 날은 건드리지 않습니다. */
+async function log(p) { if (S.logs[S.today]) return; try { await saveLog(S.today, { status: 'done', mode: p.good >= minFor(S.me.mode) && MODES[S.me.mode] ? S.me.mode : 'starter', category: '생활 영어', topic: `오늘의 단어 ${p.word.word}`, sentences: p.all.filter((r) => r.ok).slice(0, 12).map((r) => r.en).join('\n'), voice: true, shared: !!local.get('shareDefault') }); toast('오늘 영어로도 기록했어요.'); } catch { /* 기록하지 못해도 카드는 쓸 수 있습니다 */ } }
+async function send(f) {
+  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer: coarse)').matches) { try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; } }
+  const u = URL.createObjectURL(f); h('a', { href: u, download: f.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('파일로 저장했어요. 카톡에서 이 파일을 골라 올려 주세요.');
+}
+/** 여러 녹음을 0.5초 간격으로 이어 한 파일로. 이 기기 안에서만 합니다. */
+export async function joinVoices(list) {
+  const C = window.AudioContext || window.webkitAudioContext, O = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new C(); try {
+    const bufs = []; for (const x of list) bufs.push(await ctx.decodeAudioData(x.data.slice(0))); const total = bufs.reduce((a, b) => a + b.duration + 0.5, 0); let off, rate = 22050; try { off = new O(1, Math.ceil(total * rate), rate); } catch { rate = 44100; off = new O(1, Math.ceil(total * rate), rate); }
+    let t = 0; for (const b of bufs) { const s = off.createBufferSource(); s.buffer = b; s.connect(off.destination); s.start(t); t += b.duration + 0.5; } const d = (await off.startRendering()).getChannelData(0); let top = 0; for (const v of d) top = Math.max(top, Math.abs(v)); const g = top > 0.001 ? Math.min(6, 0.85 / top) : 1; for (let i = 0; i < d.length; i++) d[i] *= g; return new Blob([wav(d, rate)], { type: 'audio/wav' });
+  } finally { ctx.close().catch(() => {}); }
+}
+const clock = (at) => new Intl.DateTimeFormat('ko', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Seoul' }).format(new Date(at));
+/** 카드 그림. 화면 글꼴을 그대로 씁니다. */
+async function card(c, p) {
+  await document.fonts?.ready; const W = 1080, H = 1350, x = c.getContext('2d'), F = 'Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif'; c.width = W; c.height = H; const font = (n, b = 700) => { x.font = `${b} ${n}px ${F}`; };
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1130'); g.addColorStop(0.55, '#18225a'); g.addColorStop(1, '#2a2f72'); x.fillStyle = g; x.fillRect(0, 0, W, H); for (let i = 0; i < 90; i++) { const a = Math.sin(i * 91.7) * 9999, b = Math.sin(i * 47.3) * 7777, sx = (a - Math.floor(a)) * W, sy = (b - Math.floor(b)) * 560; if (sy > 70 && sy < 450 && (sx < 780 || sy < 140)) continue; x.globalAlpha = 0.25 + (i % 5) * 0.13; x.fillStyle = '#dfe6ff'; x.beginPath(); x.arc(sx, sy, 1.5 + (i % 3), 0, 7); x.fill(); } x.globalAlpha = 1;
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic'; font(34, 700); x.fillStyle = '#f3d58a'; x.fillText('EN Club World', 80, 120); x.textAlign = 'right'; x.fillStyle = '#c9d4f7'; font(34, 600); x.fillText(formatDay(S.today), W - 80, 120); x.textAlign = 'left';
+  let n = 92; font(n, 800); while (x.measureText(S.me.name).width > W - 160 && n > 44) font((n -= 4), 800); x.fillStyle = '#ffffff'; x.fillText(S.me.name, 80, 250); font(44, 600); x.fillStyle = '#c9d4f7'; x.fillText('오늘 영어로 말했어요', 80, 318);
+  p.pick.forEach((_, i) => { const lx = 112 + i * 92, r = x.createRadialGradient(lx, 392, 4, lx, 392, 52); r.addColorStop(0, '#ffe3a0'); r.addColorStop(0.35, '#ffcf7a88'); r.addColorStop(1, '#ffcf7a00'); x.fillStyle = r; x.fillRect(lx - 52, 340, 104, 104); x.fillStyle = '#fff3cf'; x.beginPath(); x.arc(lx, 392, 15, 0, 7); x.fill(); });
+  const top = 470, room = 1130 - top; x.fillStyle = '#0b1130cc'; x.beginPath(); x.roundRect(60, top, W - 120, room, 44); x.fill(); const wrap = (s, w) => { const o = ['']; for (const t of s.split(' ')) { const k = o.at(-1) ? o.at(-1) + ' ' + t : t; if (x.measureText(k).width > w && o.at(-1)) o.push(t); else o[o.length - 1] = k; } return o; };
+  let size = 50, rows; for (; size > 24; size -= 2) { font(size, 700); rows = p.pick.map((r) => wrap(r.en, W - 290)); if (rows.reduce((a, r) => a + r.length * size * 1.3 + size * 0.75, 0) <= room - 60 && rows.flat().every((l) => x.measureText(l).width <= W - 280)) break; }
+  const used = rows.reduce((a, r) => a + r.length * size * 1.3 + size * 0.75, 0) - size * 0.75; let y = top + (room - used) / 2 + size; rows.forEach((r, i) => { const hit = p.pick[i].word; font(size * 0.8, 700); x.fillStyle = '#8fa3e6'; x.fillText(String(i + 1), 104, y); font(size, 700); x.fillStyle = hit ? '#f3d58a' : '#ffffff'; for (const l of r) { x.fillText(l, 166, y); y += size * 1.3; } y += size * 0.75; });
+  const at = p.pick.map((r) => r.at).filter(Boolean), lit = local.get('village')?.date === S.today ? local.get('village').lit.map((id) => PLACES.find((q) => q.id === id)?.name).filter(Boolean) : []; font(40, 700); x.fillStyle = '#f3d58a'; x.fillText(`오늘의 단어  ${p.word.word}`, 80, 1205); font(34, 600); x.fillStyle = '#dfe6ff'; x.fillText(`직접 녹음 ${p.pick.length}문장 · ${p.secs}초${at.length ? ` · ${clock(Math.max(...at))}` : ''}`, 80, 1260);
+  if (lit.length) { let s = `켠 등불  ${lit.join(', ')}`; font(30, 500); x.fillStyle = '#c9d4f7'; if (x.measureText(s).width > W - 160) s = `켠 등불  ${lit[0]} 외 ${lit.length - 1}곳`; x.fillText(s, 80, 1308); } return new Promise((ok) => c.toBlob(ok, 'image/png'));
+}

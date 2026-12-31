@@ -2,7 +2,7 @@
 import { $, h, fillEl, S, act, btn, toast, speak, share, saveLog, refresh, api, local, sheet, closeSheet, field, formatDay, holidays, dayTitle, isRestful } from './core.js';
 import { cardFor, fill } from '../shared/content.js';
 import { MODES, minFor, weekProgress, makeupDays, isWeekend, lines, sceneForDate, addDays } from '../shared/rules.js';
-import { scramble } from '../shared/coach.js';
+import { scramble } from '../shared/coach.js'; import { orderBox } from './order.js';
 import { recorderBox } from './recorder.js';
 import { noteBox } from './note.js';
 import { trainCard, afterCard, shareLines } from './train.js';
@@ -11,7 +11,7 @@ export const setGo = (f) => { go = f; };
 const blank = (d) => ({ words: [], voice: false, own: '', mode: S.me.mode, d });
 function load(d) { const v = local.get('today:' + d); form = v && v.d === d ? { ...blank(d), ...v } : blank(d); }
 const sentencesOf = (card, min) => card.rows.slice(0, min).map((r, i) => (form.words[i]?.trim() ? fill(r.en, form.words[i]) : '')).filter(Boolean);
-export const shareText = (l) => `📘 EN Club | ${l.date} ${S.me.name}\n${l.topic || l.category}\n\n${shareLines(l) || lines(l.sentences).map((x, i) => `${i + 1}. ${x}`).join('\n')}${l.question ? `\n\n💬 ${l.question}` : ''}\n${l.voice ? '🎙 말하기 완료' : '🎙 음성은 따로 올릴게요'}`;
+export const shareText = (l) => `📘 EN Club | ${l.date} ${S.me.name}\n${l.topic || l.category}\n\n${shareLines(l) || lines(l.sentences).map((x, i) => `${i + 1}. ${x}`).join('\n')}${l.question ? `\n\n💬 ${l.question}` : ''}\n${l.voice ? '🎙 말하기 완료(스스로 표시)' : '🎙 음성은 따로 올릴게요'}`;
 
 export function renderToday() {
   if (!S.data) return; date ??= S.today; if (date > S.today) date = S.today; if (!form || form.d !== date) load(date); form.mode = S.me.mode;
@@ -75,10 +75,9 @@ export function restSheet() {
 }
 export function reviewSheet() {
   const r = S.data.reviews[0]; if (!r) { closeSheet(); return toast('오늘 복습은 모두 끝났어요.'); }
-  const words = scramble(r.sentence), picked = []; const ans = h('p', { class: 'answer', 'aria-live': 'polite' }), toks = h('div', { class: 'tokens' }), fb = h('p', { class: 'feedback', 'aria-live': 'polite' });
-  const draw = () => { ans.textContent = picked.map((i) => words[i]).join(' ') || '단어를 순서대로 눌러 주세요.'; fillEl(toks, words.map((w, i) => h('button', { type: 'button', class: 'token', disabled: picked.includes(i), onclick: () => { picked.push(i); draw(); if (picked.length === words.length) check(); } }, w))); };
-  let first = true; const check = async () => { const ok = ans.textContent === r.sentence; fb.classList.toggle('error', !ok); fb.textContent = ok ? '맞았어요!' : '순서가 조금 달라요. 다시 해 볼까요?'; try { if (first) { first = false; await api('POST', '/reviews/' + r.id, { correct: ok }); } if (ok) { speak(r.sentence); S.data.reviews.shift(); next.classList.remove('hidden'); } } catch (e) { toast(e.message); } };
-  const next = btn('다음', () => (S.data.reviews.length ? reviewSheet() : (closeSheet(), renderToday())), 'primary hidden'); draw();
-  sheet('내가 썼던 문장', ans, toks, fb, h('div', { class: 'actions' }, btn('처음부터', () => { picked.length = 0; fb.textContent = ''; draw(); }, 'secondary'), btn('정답 듣기', () => speak(r.sentence), 'secondary'), next));
+  const fb = h('p', { class: 'feedback', 'aria-live': 'polite' }); let first = true;
+  const check = btn('확인', async () => { const ok = box.text() === r.sentence; fb.classList.toggle('error', !ok); fb.textContent = ok ? '맞았어요!' : '순서가 조금 달라요. 단어를 옮겨 보세요.'; if (first) { await api('POST', '/reviews/' + r.id, { correct: ok }); first = false; } if (ok) { speak(r.sentence); S.data.reviews.shift(); box.lock(); again.remove(); check.replaceWith(next); } }, 'primary'), box = orderBox(scramble(r.sentence), { onChange: (_, full) => { check.disabled = !full; fb.textContent = ''; } }), again = btn('처음부터', () => box.reset(), 'secondary'); check.disabled = true;
+  const next = btn('다음', () => (S.data.reviews.length ? reviewSheet() : (closeSheet(), renderToday())), 'primary');
+  sheet('내가 썼던 문장', box.el, fb, h('div', { class: 'actions' }, again, btn('정답 듣기', () => speak(r.sentence), 'secondary'), check));
 }
 export const resetDay = () => { light = false; if (date !== S.today) { date = S.today; extra = false; } };

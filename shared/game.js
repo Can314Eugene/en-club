@@ -3,7 +3,7 @@ import { extractEnglish } from './kakao.js';
 export const STEPS = [
   { n: 1, name: '듣고 고르기', tip: '들은 문장을 골라요.' },
   { n: 2, name: '빈칸 채우기', tip: '빠진 단어를 골라요.' },
-  { n: 3, name: '순서 맞추기', tip: '단어를 순서대로 눌러요.' },
+  { n: 3, name: '순서 맞추기', tip: '단어를 누르거나 끌어서 문장을 만들어요.' },
   { n: 4, name: '안 보고 말하기', tip: '뜻만 보고 소리 내어 말해요.' },
   { n: 5, name: '내 이야기로', tip: '한 군데를 바꿔 내 문장으로 만들어요.' },
 ];
